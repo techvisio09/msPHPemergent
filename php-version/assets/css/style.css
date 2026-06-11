@@ -1,0 +1,77 @@
+/* UCODE SOFTTECH Store - custom styles on top of Bootstrap 5 */
+:root {
+  --uc-blue: #2563eb;
+  --uc-blue-dark: #1d4ed8;
+  --uc-ink: #0f172a;
+}
+
+body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+
+/* ---------- Top bar ---------- */
+.topbar { background: #4f46e5; color: #fff; font-size: .85rem; }
+.trustbar { background: #0f172a; color: #cbd5e1; font-size: .8rem; }
+[data-bs-theme="dark"] .trustbar { background: #020617; }
+
+/* ---------- Mega menu ---------- */
+.navbar .dropdown-menu.mega { left: 0; right: 0; top: 100%; width: 100%; border-radius: 0 0 .75rem .75rem; }
+.mega .mega-heading { font-size: .72rem; letter-spacing: .08em; color: var(--uc-blue); font-weight: 700; }
+.mega .group-title { font-size: .85rem; font-weight: 700; }
+.mega a.mega-link { display: block; font-size: .82rem; padding: .18rem 0; color: var(--bs-body-color); text-decoration: none; }
+.mega a.mega-link:hover { color: var(--uc-blue); }
+@media (min-width: 992px) {
+  .navbar .dropdown:hover > .dropdown-menu { display: block; margin-top: 0; }
+}
+
+/* ---------- Product cards ---------- */
+.product-card { transition: transform .15s ease, box-shadow .15s ease; border: 1px solid var(--bs-border-color); }
+.product-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(2, 6, 23, .12); }
+.product-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; font-size: .9rem; }
+.product-img-wrap img { mix-blend-mode: multiply; }
+[data-bs-theme="dark"] .product-img-wrap { background: #fff !important; }
+.app-chip { width: 22px; height: 22px; border-radius: 5px; object-fit: contain; margin-right: 4px; }
+
+/* ---------- Hero ---------- */
+.hero { background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 60%); }
+[data-bs-theme="dark"] .hero { background: linear-gradient(135deg, #111827 0%, #0b1120 60%); }
+.hero h1 { font-weight: 800; }
+.hero .accent { color: var(--uc-blue); }
+
+/* ---------- Chat widget ---------- */
+#chat-bubble {
+  position: fixed; bottom: 24px; right: 24px; z-index: 1080;
+  width: 58px; height: 58px; border-radius: 50%;
+  background: var(--uc-blue); color: #fff; border: none;
+  box-shadow: 0 10px 25px rgba(37, 99, 235, .45);
+  font-size: 1.4rem;
+}
+#chat-panel {
+  position: fixed; bottom: 95px; right: 24px; z-index: 1080;
+  width: 350px; max-width: calc(100vw - 32px); height: 460px;
+  display: none; flex-direction: column;
+  border-radius: 16px; overflow: hidden;
+  box-shadow: 0 20px 50px rgba(2, 6, 23, .35);
+  background: var(--bs-body-bg); border: 1px solid var(--bs-border-color);
+}
+#chat-panel.open { display: flex; }
+#chat-head { background: var(--uc-blue); color: #fff; padding: .8rem 1rem; }
+#chat-body { flex: 1; overflow-y: auto; padding: .8rem; }
+.chat-msg { max-width: 85%; padding: .5rem .75rem; border-radius: 12px; margin-bottom: .5rem; font-size: .85rem; white-space: pre-wrap; }
+.chat-msg.user { background: var(--uc-blue); color: #fff; margin-left: auto; border-bottom-right-radius: 4px; }
+.chat-msg.bot { background: var(--bs-secondary-bg); border-bottom-left-radius: 4px; }
+
+/* ---------- Misc ---------- */
+.footer-dark { background: #0f172a; color: #94a3b8; }
+.footer-dark a { color: #cbd5e1; text-decoration: none; }
+.footer-dark a:hover { color: #fff; }
+.cat-chip { border: 1px solid var(--bs-border-color); border-radius: 999px; padding: .45rem 1rem; font-size: .85rem; text-decoration: none; color: var(--bs-body-color); display: inline-block; }
+.cat-chip:hover { border-color: var(--uc-blue); color: var(--uc-blue); }
+.pay-option { cursor: pointer; border: 2px solid var(--bs-border-color); border-radius: 12px; transition: border-color .15s; }
+.pay-option.active { border-color: var(--uc-blue); background: rgba(37, 99, 235, .04); }
+.pay-option.active.paypal { border-color: #0070BA; background: rgba(0, 112, 186, .05); }
+.btn-paypal { background: #FFC439; color: #003087; font-weight: 700; }
+.btn-paypal:hover { background: #f0b62e; color: #003087; }
+.logo-mark {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: linear-gradient(135deg, #4f46e5, #2563eb);
+  color: #fff; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+}

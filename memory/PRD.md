@@ -26,6 +26,14 @@ All catalog data lives in `/app/frontend/src/mock.js`. Backend `server.py` now h
 - PayPal selected → card form hidden, PayPal info panel (buyer protection bullets) + yellow PayPal-branded "Continue" button; placeOrder toast says "Redirecting to PayPal…"
 - Still MOCKED flow — real Stripe/PayPal integration is the P1 task
 
+## Standalone PHP/Bootstrap Version (Jun 11, 2026)
+- Created at `/app/php-version/` per user request — for hosting OUTSIDE Emergent (cPanel/shared hosting). Does NOT replace the React app.
+- Stack: PHP 8 + MySQL (PDO) + Bootstrap 5.3 CDN. Full site: Home, Shop (filter/sort), Category, Product Detail, Cart (session + ProAssist modal), Checkout (Card/PayPal selector, saves orders to MySQL), Order Success, Legal/Support pages (DB-driven), Blog.
+- `database.sql` auto-generated from mock.js (37 products, 18 categories, legal/support pages, blog, testimonials, FAQs) via /tmp/gen_seed.mjs.
+- Features: 5-currency selector (session), dark mode (data-bs-theme + localStorage), mega menu, Ask AI chat (OpenAI via config key, contact-box fallback + lead capture to chat_leads table).
+- Tested locally with PHP built-in server + MariaDB: all pages 200, cart→checkout→order e2e verified, currency conversion verified, both themes + mega menu screenshot verified.
+- Checkout in PHP version is demo flow (orders saved, no real charge). README.md has setup instructions.
+
 ## Next Phases (user-approved order, Jun 11, 2026)
 - **P0**: Backend migration — move mock.js + variants.js catalog to MongoDB; CRUD APIs for Products, Categories, Orders; wire frontend to API
 - **P1**: Stripe payment integration on Checkout (test key in environment)
