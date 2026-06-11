@@ -1,4 +1,6 @@
 """Catalog endpoints: products and categories (read-only)."""
+from typing import Optional
+
 from fastapi import APIRouter, HTTPException
 
 from database import db
@@ -7,8 +9,9 @@ router = APIRouter()
 
 
 @router.get("/products")
-async def list_products():
-    return await db.products.find({}, {"_id": 0}).sort("sort_order", 1).to_list(500)
+async def list_products(category: Optional[str] = None):
+    query = {"category": category} if category else {}
+    return await db.products.find(query, {"_id": 0}).sort("sort_order", 1).to_list(500)
 
 
 @router.get("/products/{product_id}")

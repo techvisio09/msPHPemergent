@@ -26,6 +26,25 @@ All catalog data lives in `/app/frontend/src/mock.js`. Backend `server.py` now h
 - PayPal selected → card form hidden, PayPal info panel (buyer protection bullets) + yellow PayPal-branded "Continue" button; placeOrder toast says "Redirecting to PayPal…"
 - Still MOCKED flow — real Stripe/PayPal integration is the P1 task
 
+## Fulfillment, Admin Panel & UX Pack (Jun 11, 2026)
+### License key delivery emails (Resend)
+- `backend/emails.py`: elegant HTML order email (product image + dashed key box, activation steps, "charge appears as UCODE SOFTTECH LLC on your card statement", support footer)
+- RESEND_API_KEY empty by design → emails stored in `email_outbox` as "queued" (visible in admin); set key + SENDER_EMAIL in backend/.env to go live
+- Keys auto-assigned from `license_keys` inventory on payment (fulfill_order in payments finalize); no key in stock → email says key follows shortly
+### Admin Panel (/admin, role=admin)
+- Tabs: Products (price/badge/inStock edit), Orders (status select + resend email), Leads (callback flags), Key Inventory (add/delete per product), Emails (outbox)
+- API under /api/admin/* with require_admin guard (401/403 verified); inStock=false blocks checkout (400)
+### UX items 1-7 (all delivered)
+- Chat renamed "UCODE SOFTTECH AI — Ask Anything" (launcher + header buttons open chat via 'ucode-open-chat' event)
+- In-chat lead form (name/email/phone) → Request Callback (saves lead, "agent is going to call you... be near your phone" + connected-to-live-agent flow) or Call button; skippable; POST /api/leads
+- Checkout phone country-code selector (12 codes)
+- Product detail "Buy Now" (adds + goes to /cart); Add to Cart keeps toast prompt; out-of-stock state handled
+- Post-payment thank-you: check-email copy, Installation Guide button, phone/email(→contact page)/chat options
+- Home Browse bar: 18 chips in one scrollable line, alias category slugs added to CategoryPage (office, antivirus, office-for-windows, etc.)
+- "Email Us" buttons (About/Product/FAQ) → /page/contact-us
+- /api/products now supports optional ?category= filter
+### Testing (iteration_3.json): backend 24/24 pytest; frontend 100% of new flows
+
 ## Full-Stack Migration Complete (Jun 11, 2026) — P0 + P1 + P2
 ### P0: Catalog in MongoDB
 - 37 products + 12 categories seeded idempotently on startup (`backend/seed.py` + `seed_data.json` generated from old mock.js)
