@@ -2,21 +2,21 @@ import React, { useState, useMemo } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ProductCard from "../components/ProductCard";
-import { allProducts } from "../mock";
+import { useCatalog } from "../context/CatalogContext";
 import { parseVariant } from "../data/variants";
 import { Filter, Search } from "lucide-react";
 import { Input } from "../components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 
 const Shop = () => {
-  // Use only allProducts which is the comprehensive deduped catalog
-  const seen = useMemo(() => new Set(), []);
+  const { allProducts } = useCatalog();
+  // allProducts is the comprehensive deduped catalog from the API
   const all = useMemo(() => {
     const dedup = new Set();
     return allProducts
       .filter((p) => { if (dedup.has(p.name)) return false; dedup.add(p.name); return true; })
       .map(parseVariant);
-  }, []);
+  }, [allProducts]);
   const [query, setQuery] = useState("");
   const [platform, setPlatform] = useState("all");
   const [year, setYear] = useState("all");

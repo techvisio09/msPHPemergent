@@ -1,24 +1,26 @@
 // Variant resolution: groups products into bases (office, word, excel, windows, project, visio)
 // with version (2024/2021/2019 or 11/10), edition and OS — so the product page can offer
 // Version / Edition / OS selectors that navigate to the real matching product in the catalog.
-import { products, businessProducts, allProducts } from "../mock";
+// The catalog is loaded from the backend API by CatalogContext via setCatalog().
 
 const norm = (s) => s.toLowerCase().replace(/&/g, "and").replace(/\s+/g, " ");
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-// Deduped merged catalog (mock.js has overlapping entries across arrays)
-export const catalog = (() => {
+// Deduped catalog (populated by CatalogContext after fetching /api/products)
+export let catalog = [];
+
+export const setCatalog = (list) => {
   const seen = new Set();
   const out = [];
-  [...products, ...businessProducts, ...allProducts].forEach((p) => {
+  list.forEach((p) => {
     const k = norm(p.name);
     if (!seen.has(k)) {
       seen.add(k);
       out.push(p);
     }
   });
-  return out;
-})();
+  catalog = out;
+};
 
 // Resolves a route id to a product — supports both original ids and name-slug ids
 // (mega-menu links use slugged names; dedupe may have kept an entry with a different id)

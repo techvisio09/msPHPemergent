@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ProductCard from "../components/ProductCard";
-import { allProducts, appIcons } from "../mock";
+import { appIcons } from "../mock";
+import { useCatalog } from "../context/CatalogContext";
 import { parseVariant, EDITION_ORDER } from "../data/variants";
 import { useCart } from "../context/CartContext";
 import { useCurrency } from "../context/CurrencyContext";
@@ -163,6 +164,7 @@ const ListRow = ({ product }) => {
 
 export default function CategoryPage({ slug }) {
   const cfg = baseMap[slug];
+  const { allProducts } = useCatalog();
   const [platform, setPlatform] = useState(cfg?.platform || "All");
   const [year, setYear] = useState("All");
   const [edition, setEdition] = useState("All");
@@ -183,7 +185,7 @@ export default function CategoryPage({ slug }) {
       .filter((p) => { if (seen.has(p.name)) return false; seen.add(p.name); return true; })
       .filter(categoryFilters[cfg?.base || slug])
       .map(parseVariant);
-  }, [slug, cfg]);
+  }, [slug, cfg, allProducts]);
 
   // Available filter options derived from this category's products
   const yearOptions = useMemo(() => {

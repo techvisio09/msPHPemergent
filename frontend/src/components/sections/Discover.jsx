@@ -2,9 +2,10 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import ProductCard from "../ProductCard";
-import { products } from "../../mock";
+import { useCatalog } from "../../context/CatalogContext";
 
 const Discover = () => {
+  const { products } = useCatalog();
   const featured = products.slice(0, 4);
   return (
     <section className="py-16 lg:py-20 bg-white">

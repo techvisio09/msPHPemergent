@@ -1,9 +1,10 @@
 import React from "react";
 import ProductCard from "../ProductCard";
-import { products } from "../../mock";
+import { useCatalog } from "../../context/CatalogContext";
 
 const BestSellers = () => {
-  const items = [products[1], products[0], products[4], products[5]];
+  const { products } = useCatalog();
+  const items = [products[1], products[0], products[4], products[5]].filter(Boolean);
   return (
     <section className="py-14 bg-white">
       <div className="max-w-7xl mx-auto px-4">

@@ -2,10 +2,11 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Briefcase, ArrowRight, Star } from "lucide-react";
 import { Button } from "../../components/ui/button";
-import { businessProducts } from "../../mock";
+import { useCatalog } from "../../context/CatalogContext";
 import { useCurrency } from "../../context/CurrencyContext";
 
 const Business = () => {
+  const { businessProducts } = useCatalog();
   const { format } = useCurrency();
   return (
     <section className="py-16 bg-slate-50">

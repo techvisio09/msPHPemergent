@@ -2,10 +2,11 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Sparkles } from "lucide-react";
 import ProductCard from "../ProductCard";
-import { products } from "../../mock";
+import { useCatalog } from "../../context/CatalogContext";
 
 const Recommended = () => {
-  const items = [products[0], products[6], products[7], products[8]];
+  const { products } = useCatalog();
+  const items = [products[0], products[6], products[7], products[8]].filter(Boolean);
   return (
     <section className="py-14 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4">

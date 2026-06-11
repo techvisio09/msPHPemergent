@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { ShoppingCart, Phone, Star, Zap, Sparkles, Globe, Moon, Sun, Menu, X, Copy, Check, ChevronDown } from "lucide-react";
+import { ShoppingCart, Phone, Star, Zap, Sparkles, Globe, Moon, Sun, Menu, X, Copy, Check, ChevronDown, User } from "lucide-react";
 import { Button } from "./ui/button";
 import { useCart } from "../context/CartContext";
+import { useAuth } from "../context/AuthContext";
 import { useCurrency, CURRENCIES } from "../context/CurrencyContext";
 import { useTheme } from "../context/ThemeContext";
 import { COMPANY } from "../data/company";
@@ -219,6 +220,7 @@ const HeaderActions = ({ onCartOpen, mobileOpen, onMobileToggle }) => {
   const { totalCount } = useCart();
   const { code, setCurrency } = useCurrency();
   const { dark, toggle } = useTheme();
+  const { user } = useAuth();
   return (
     <div className="flex items-center gap-2">
       <button className="hidden md:flex items-center gap-1.5 text-sm text-slate-700 hover:text-blue-700 px-2 py-1.5 rounded-md hover:bg-slate-50"><Sparkles className="w-4 h-4 text-blue-600" />Ask AI</button>
@@ -233,6 +235,15 @@ const HeaderActions = ({ onCartOpen, mobileOpen, onMobileToggle }) => {
         </DropdownMenuContent>
       </DropdownMenu>
       <button onClick={toggle} className="hidden md:flex items-center text-slate-600 hover:text-slate-900 p-1.5 rounded-md hover:bg-slate-100">{dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}</button>
+      <Link to={user ? "/account" : "/login"} data-testid="account-link"
+        className="flex items-center gap-1.5 text-sm text-slate-700 hover:text-blue-700 px-2 py-1.5 rounded-md hover:bg-slate-50" title={user ? "My Account" : "Sign In"}>
+        {user && user.picture ? (
+          <img src={user.picture} alt={user.name} className="w-6 h-6 rounded-full object-cover" />
+        ) : (
+          <User className="w-4 h-4" />
+        )}
+        <span className="hidden xl:inline">{user ? (user.name || "Account").split(" ")[0] : "Sign In"}</span>
+      </Link>
       <Button onClick={onCartOpen} className="bg-blue-600 hover:bg-blue-700 text-white relative"><ShoppingCart className="w-4 h-4 mr-1.5" />Cart{totalCount > 0 && (<span className="absolute -top-1.5 -right-1.5 bg-orange-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center">{totalCount}</span>)}</Button>
       <button onClick={onMobileToggle} className="lg:hidden p-1.5 text-slate-700">{mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}</button>
     </div>
