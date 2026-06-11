@@ -26,6 +26,27 @@ All catalog data lives in `/app/frontend/src/mock.js`. Backend `server.py` now h
 - PayPal selected → card form hidden, PayPal info panel (buyer protection bullets) + yellow PayPal-branded "Continue" button; placeOrder toast says "Redirecting to PayPal…"
 - Still MOCKED flow — real Stripe/PayPal integration is the P1 task
 
+## Full-Stack Migration Complete (Jun 11, 2026) — P0 + P1 + P2
+### P0: Catalog in MongoDB
+- 37 products + 12 categories seeded idempotently on startup (`backend/seed.py` + `seed_data.json` generated from old mock.js)
+- APIs: GET /api/products, /api/products/{id}, /api/categories
+- Frontend `CatalogContext` fetches once, gates render with splash; feeds `variants.js` via `setCatalog()`; mock.js now holds only static content (testimonials/faqs/blog/logos/appIcons)
+### P1: Stripe Payments (REAL, test mode)
+- emergentintegrations hosted checkout; STRIPE_API_KEY=sk_test_emergent in backend/.env
+- POST /api/payments/checkout/session (server-side pricing from DB, creates order pending_payment + payment_transactions initiated), GET /api/payments/checkout/status/{id} (polls, finalizes exactly once), POST /api/webhook/stripe
+- Frontend: Checkout form → Stripe redirect → /checkout/success polls status → cart cleared on paid
+- FIXED 1¢ truncation bug: library does int(amount*100); we pass (round(total*100)+0.1)/100 — verified exact cents for all values to $3,000
+- PayPal option shown DISABLED ("Coming Soon") — needs user's PayPal business credentials to enable
+### P2: Authentication (both methods, one users collection)
+- JWT email/password: register/login/logout/me/refresh, bcrypt, httpOnly cookies (secure, samesite=none), brute-force lockout (5 fails → 15 min 429), forgot/reset password endpoints
+- Emergent Google social login: /api/auth/google/session exchange, user_sessions collection, AuthCallback handles #session_id synchronously
+- Frontend: /login, /register (with Google button), /account (profile + My Orders with status badges), header Sign In/account link
+- Admin: admin@ucodesofttechus.com / Admin@UC2026! (see /app/memory/test_credentials.md)
+### Backend restructured
+- server.py → routes/ (catalog, auth, orders, payments, chat) + auth_utils.py + database.py + seed.py + tests/ (15 pytest tests, all passing)
+### Testing (iteration_2.json)
+- Backend 15/15; frontend 100% critical flows incl. REAL Stripe payment with 4242 card e2e, order shows Paid on /account; AI chat regression OK
+
 ## Standalone PHP/Bootstrap Version (Jun 11, 2026)
 - Created at `/app/php-version/` per user request — for hosting OUTSIDE Emergent (cPanel/shared hosting). Does NOT replace the React app.
 - Stack: PHP 8 + MySQL (PDO) + Bootstrap 5.3 CDN. Full site: Home, Shop (filter/sort), Category, Product Detail, Cart (session + ProAssist modal), Checkout (Card/PayPal selector, saves orders to MySQL), Order Success, Legal/Support pages (DB-driven), Blog.

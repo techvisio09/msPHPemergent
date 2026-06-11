@@ -71,7 +71,7 @@ export default function CheckoutSuccess() {
               <h1 className="text-2xl font-bold text-slate-900 mt-4">Thank you, {state.order.customer?.first_name}!</h1>
               <p className="text-sm text-slate-500 mt-1">Your payment was successful.</p>
               <div className="mt-5 bg-slate-50 rounded-xl p-4 text-left space-y-2 text-sm">
-                <div className="flex justify-between"><span className="text-slate-500">Order Number</span><span className="font-bold" data-testid="success-order-number">#{state.order.order_number}</span></div>
+                <div className="flex justify-between"><span className="text-slate-500">Order Number</span><span className="font-bold" data-testid="order-number">#{state.order.order_number}</span></div>
                 <div className="flex justify-between"><span className="text-slate-500">Email</span><span className="font-semibold">{state.order.email}</span></div>
                 <div className="flex justify-between"><span className="text-slate-500">Total Paid</span><span className="font-bold text-blue-700">{format(state.order.total)}</span></div>
               </div>

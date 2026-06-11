@@ -109,8 +109,13 @@ async def create_checkout_session(req: CreateSessionRequest, request: Request):
     stripe_checkout = _stripe(request)
     success_url = f"{req.origin_url}/checkout/success?session_id={{CHECKOUT_SESSION_ID}}"
     cancel_url = f"{req.origin_url}/checkout"
+    # Epsilon guards against float truncation in the library's int(amount*100) cents
+    # conversion (e.g. 79.99*100 = 7998.999... -> 7998). +0.1 cent never crosses a
+    # cent boundary, so the charged amount is always exactly `total`.
+    total_cents = round(total * 100)
+    stripe_amount = (total_cents + 0.1) / 100.0
     session = await stripe_checkout.create_checkout_session(CheckoutSessionRequest(
-        amount=total,
+        amount=stripe_amount,
         currency="usd",
         success_url=success_url,
         cancel_url=cancel_url,
