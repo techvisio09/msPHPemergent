@@ -132,14 +132,26 @@ All catalog data lives in `/app/frontend/src/mock.js`. Backend `server.py` now h
 - `/app/frontend/src/context/CartContext.js` — addToCart(product, qty)
 - `/app/frontend/src/App.css` — dark mode overrides (class-based on slate/white utilities)
 
-## Backlog
-- **P0**: Backend APIs (Products, Categories, Cart, Orders) — migrate mock.js to MongoDB; write contracts.md first; also persist contact/affiliate form submissions
-- **P1**: Payment gateway integration at Checkout (Stripe test key available in pod env)
-- **P2**: Authentication / My Account (ask user: JWT vs Emergent Google Auth; use integration_expert)
-- ~~P3: "Ask AI" chatbot~~ DONE Jun 10, 2026 (chat box AI). Header "Ask AI" button could open the same chat widget (currently placeholder).
-- Admin view for captured leads (db.leads) — would let user see customer callbacks requested
+## Backlog (updated Jun 11, 2026)
+- ~~P0: Backend APIs (MongoDB migration)~~ DONE — FastAPI routes in /app/backend/routes/, seeded MongoDB
+- ~~P1: Stripe payments~~ DONE — hosted checkout + status polling + webhook
+- ~~P2: Auth~~ DONE — JWT + Emergent Google social login; Admin panel with Products/Orders/Leads/Keys/Emails tabs
+- ~~Code Quality Report fixes~~ DONE Jun 11, 2026 (see Changelog below)
+- **P2 (needs user confirmation)**: Sales Dashboard tab in Admin (revenue per day, best-selling products)
+- **P3**: Persist contact/affiliate form submissions to backend (currently toast-only)
+- **P3**: Header "Ask AI" button opens chat widget directly
+
+## Changelog — Jun 11, 2026 (Code Quality session)
+- **React refactoring (Code Quality Report — COMPLETE, tested 100% iteration_4.json, zero React console warnings)**:
+  - Hook deps: `CheckoutSuccess.jsx` useEffect now `[sessionId, clear]` (eslint-disable removed); `CartContext.js` mutators (addToCart/removeFromCart/updateQty/clear) wrapped in `useCallback`
+  - Component extraction: `Admin.jsx` tabs → `components/admin/{ProductsTab,OrdersTab,LeadsTab,KeysTab,EmailsTab,TableBits}.jsx`; `JivoChat.jsx` → `components/chat/{chatApi.js,LeadForm.jsx}`; `ProductDetail.jsx` → `pages/ProductDetailInfo.jsx` (generic OptionSelector + info sections); `Hero.jsx` → `sections/HeroVisual.jsx`; `AboutUs.jsx` → `pages/AboutSections.jsx`; `Footer.jsx` → `components/FooterSections.jsx`
+  - Array-index keys eliminated app-wide (stars → [1..5], content-derived keys in SupportPage/Testimonials/FAQ/LegalPage/Disclaimer/Account/Header/Checkout; chat messages keyed by stable id)
+  - Empty catch blocks now log (`AuthContext`, `AuthCallback`, `CatalogContext`, `LeadForm`, `JivoChat`); unused imports/vars removed (only remaining lint note is vendored `use-toast.js`)
+- **PHP version cleanup (/app/php-version)**: empty catch in `order-success.php` now logs; `checkout.php` order fetch uses prepared statement; FIXED subtotal display bug (showed total instead of subtotal); `email.php` prepares key statements once outside loop; `admin.php` products tab fixed invalid `<form>`-inside-`<tr>` HTML using HTML5 `form` attribute (prevents silent save failures); `ajax/chat.php` logs cURL failures. All `php -l` clean.
+- Known cosmetic (not actionable): browser natively logs guest `/api/auth/me` 401 in console; request already caught in code.
 
 ## Notes
 - Brand is "UCODE SOFTTECH LLC" — never revert to "Go Software"
 - Preview URL: use REACT_APP_BACKEND_URL from /app/frontend/.env
-- No credentials needed (no auth yet)
+- Credentials in /app/memory/test_credentials.md (admin verified working Jun 11, 2026)
+- Dual codebases: React app (served) + standalone PHP mirror at /app/php-version (not served) — apply user-requested changes to BOTH unless told otherwise
