@@ -22,7 +22,10 @@ if ($order && $sessionId && stripe_enabled() && $order['status'] !== 'paid') {
             fulfill_order((int)$order['id']);
             $order['status'] = 'paid';
         }
-    } catch (RuntimeException $e) { /* show pending state below */ }
+    } catch (RuntimeException $e) {
+        // Show the pending state below; log for diagnostics.
+        error_log('Stripe session verify failed for order ' . $order['order_number'] . ': ' . $e->getMessage());
+    }
 }
 
 include __DIR__ . '/includes/header.php';

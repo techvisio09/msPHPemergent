@@ -82,7 +82,7 @@ def test_leads_endpoint(guest, admin):
     assert r.status_code == 200
     leads = admin.get("/admin/leads").json()
     match = [l for l in leads if l["session_id"] == sid]
-    assert match and match[0]["callback_requested"] is True
+    assert match and match[0]["callback_requested"] == True  # noqa: E712 — verify JSON true, not truthy
 
 
 def test_fulfillment_assigns_key_and_queues_email(admin):
@@ -103,7 +103,7 @@ def test_fulfillment_assigns_key_and_queues_email(admin):
     assert rr.status_code == 200
     orders = admin.get("/admin/orders").json()
     order = next(o for o in orders if o["order_number"] == order_number)
-    assert order["fulfilled"] is True
+    assert order["fulfilled"] == True  # noqa: E712 — verify JSON true, not truthy
     assert order["license_keys"][0]["key"] == key_val
     emails = admin.get("/admin/emails").json()
     mail = [e for e in emails if e["order_id"] == order["order_id"]]

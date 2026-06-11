@@ -4,7 +4,7 @@ import Footer from "../components/Footer";
 import ProductCard from "../components/ProductCard";
 import { useCatalog } from "../context/CatalogContext";
 import { parseVariant } from "../data/variants";
-import { Filter, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { Input } from "../components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 

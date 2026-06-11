@@ -9,8 +9,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "..
 
 export const Stars = ({ value, size = "w-4 h-4" }) => (
   <div className="flex">
-    {[...Array(5)].map((_, i) => (
-      <Star key={i} className={`${size} ${i < Math.round(value) ? "fill-yellow-400 text-yellow-400" : "text-slate-200 fill-slate-200"}`} />
+    {[1, 2, 3, 4, 5].map((n) => (
+      <Star key={n} className={`${size} ${n <= Math.round(value) ? "fill-yellow-400 text-yellow-400" : "text-slate-200 fill-slate-200"}`} />
     ))}
   </div>
 );

@@ -1,7 +1,7 @@
 // Rich content for the 7 support pages, rendered by pages/SupportPage.jsx
 import {
   Package, KeyRound, CreditCard, LifeBuoy, Download, Zap, ShieldCheck, RotateCcw,
-  Phone, Mail, MessageCircle, Monitor, Laptop, Wrench, FileQuestion, BookOpen,
+  MessageCircle, Monitor, Laptop,
   BadgeDollarSign, Headphones, Award, Users, TrendingUp, BarChart3, Megaphone,
 } from "lucide-react";
 import { COMPANY } from "./company";

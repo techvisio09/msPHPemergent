@@ -15,26 +15,28 @@ import {
 
 /* ---------- Section renderers ---------- */
 
+const toBarRows = (bars) => bars.map((pct, i) => ({ star: 5 - i, pct }));
+
 const RatingSummary = ({ s }) => (
   <div className="bg-white border border-slate-200 rounded-2xl p-6 lg:p-8 grid md:grid-cols-2 gap-8 items-center" data-testid="rating-summary">
     <div className="text-center md:border-r md:border-slate-200">
       <div className="text-5xl font-bold text-slate-900">{s.score}</div>
       <div className="flex justify-center mt-2">
-        {[...Array(5)].map((_, i) => (
-          <Star key={i} className={`w-5 h-5 ${i < Math.round(s.score) ? "fill-yellow-400 text-yellow-400" : "text-slate-200 fill-slate-200"}`} />
+        {[1, 2, 3, 4, 5].map((n) => (
+          <Star key={n} className={`w-5 h-5 ${n <= Math.round(s.score) ? "fill-yellow-400 text-yellow-400" : "text-slate-200 fill-slate-200"}`} />
         ))}
       </div>
       <p className="text-sm text-slate-500 mt-2">Based on {s.total} reviews</p>
       <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 mt-2"><BadgeCheck className="w-4 h-4" />{s.verifiedBy}</p>
     </div>
     <div className="space-y-2">
-      {s.bars.map((pct, i) => (
-        <div key={i} className="flex items-center gap-3">
-          <span className="text-xs font-medium text-slate-600 w-8">{5 - i} ★</span>
+      {toBarRows(s.bars).map((b) => (
+        <div key={b.star} className="flex items-center gap-3">
+          <span className="text-xs font-medium text-slate-600 w-8">{b.star} ★</span>
           <div className="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden">
-            <div className="h-full bg-yellow-400 rounded-full" style={{ width: `${pct}%` }} />
+            <div className="h-full bg-yellow-400 rounded-full" style={{ width: `${b.pct}%` }} />
           </div>
-          <span className="text-xs text-slate-500 w-10 text-right">{pct}%</span>
+          <span className="text-xs text-slate-500 w-10 text-right">{b.pct}%</span>
         </div>
       ))}
     </div>
@@ -44,9 +46,9 @@ const RatingSummary = ({ s }) => (
 const ReviewGrid = ({ s }) => (
   <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4" data-testid="review-grid">
     {s.items.map((r, i) => (
-      <div key={i} className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col" data-testid={`customer-review-${i}`}>
+      <div key={`${r.name}-${r.date}`} className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col" data-testid={`customer-review-${i}`}>
         <div className="flex items-center justify-between">
-          <div className="flex">{[...Array(5)].map((_, j) => <Star key={j} className={`w-3.5 h-3.5 ${j < r.rating ? "fill-yellow-400 text-yellow-400" : "text-slate-200 fill-slate-200"}`} />)}</div>
+          <div className="flex">{[1, 2, 3, 4, 5].map((n) => <Star key={n} className={`w-3.5 h-3.5 ${n <= r.rating ? "fill-yellow-400 text-yellow-400" : "text-slate-200 fill-slate-200"}`} />)}</div>
           <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600"><BadgeCheck className="w-3.5 h-3.5" />Verified</span>
         </div>
         <p className="text-[11px] font-semibold text-blue-700 bg-blue-50 rounded-md px-2 py-1 mt-3 self-start">Verified Purchase: {r.product}</p>
@@ -186,7 +188,7 @@ const Faq = ({ s, idx }) => (
     {s.subtitle && <p className="text-sm text-slate-500 mt-1">{s.subtitle}</p>}
     <Accordion type="single" collapsible className="w-full mt-2">
       {s.items.map((f, i) => (
-        <AccordionItem key={i} value={`s${idx}-${i}`}>
+        <AccordionItem key={f.q} value={`s${idx}-${i}`}>
           <AccordionTrigger className="text-left text-sm font-semibold text-slate-900 hover:text-blue-700" data-testid={`support-faq-${idx}-${i}`}>{f.q}</AccordionTrigger>
           <AccordionContent className="text-sm text-slate-600 leading-relaxed">{f.a}</AccordionContent>
         </AccordionItem>
@@ -202,8 +204,8 @@ const Table = ({ s }) => (
       <table className="w-full text-sm">
         <thead><tr className="bg-slate-50 text-left">{s.headers.map((h) => <th key={h} className="px-5 py-3 font-semibold text-slate-900">{h}</th>)}</tr></thead>
         <tbody>
-          {s.rows.map((r, i) => (
-            <tr key={i} className="border-t border-slate-100">{r.map((c, j) => <td key={j} className={`px-5 py-3 ${j === 0 ? "font-medium text-slate-900" : "text-slate-600"}`}>{c}</td>)}</tr>
+          {s.rows.map((r) => (
+            <tr key={r[0]} className="border-t border-slate-100">{r.map((c, j) => <td key={s.headers[j]} className={`px-5 py-3 ${j === 0 ? "font-medium text-slate-900" : "text-slate-600"}`}>{c}</td>)}</tr>
           ))}
         </tbody>
       </table>
@@ -335,22 +337,23 @@ export default function SupportPage({ slug }) {
       <main className="bg-slate-50 py-12">
         <div className="max-w-5xl mx-auto px-4 space-y-10">
           {page.sections.map((s, i) => {
+            const key = `${s.type}-${s.title || i}`;
             switch (s.type) {
-              case "intro": return <p key={i} className="text-slate-700 text-lg leading-relaxed max-w-3xl">{s.text}</p>;
-              case "stats": return <Stats key={i} s={s} />;
-              case "cta": return <Cta key={i} s={s} />;
-              case "ratingSummary": return <RatingSummary key={i} s={s} />;
-              case "reviewGrid": return <ReviewGrid key={i} s={s} />;
-              case "affiliateForm": return <AffiliateForm key={i} s={s} />;
-              case "cards": return <Cards key={i} s={s} />;
-              case "listCards": return <ListCards key={i} s={s} />;
-              case "steps": return <Steps key={i} s={s} />;
-              case "accordion": return <Faq key={i} s={s} idx={i} />;
-              case "table": return <Table key={i} s={s} />;
-              case "check": return <CheckList key={i} s={s} />;
-              case "contactMethods": return <ContactMethods key={i} />;
-              case "contactForm": return <ContactForm key={i} s={s} />;
-              case "contactInfo": return <ContactInfo key={i} />;
+              case "intro": return <p key={key} className="text-slate-700 text-lg leading-relaxed max-w-3xl">{s.text}</p>;
+              case "stats": return <Stats key={key} s={s} />;
+              case "cta": return <Cta key={key} s={s} />;
+              case "ratingSummary": return <RatingSummary key={key} s={s} />;
+              case "reviewGrid": return <ReviewGrid key={key} s={s} />;
+              case "affiliateForm": return <AffiliateForm key={key} s={s} />;
+              case "cards": return <Cards key={key} s={s} />;
+              case "listCards": return <ListCards key={key} s={s} />;
+              case "steps": return <Steps key={key} s={s} />;
+              case "accordion": return <Faq key={key} s={s} idx={i} />;
+              case "table": return <Table key={key} s={s} />;
+              case "check": return <CheckList key={key} s={s} />;
+              case "contactMethods": return <ContactMethods key={key} />;
+              case "contactForm": return <ContactForm key={key} s={s} />;
+              case "contactInfo": return <ContactInfo key={key} />;
               default: return null;
             }
           })}

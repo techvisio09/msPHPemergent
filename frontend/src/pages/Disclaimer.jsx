@@ -67,8 +67,8 @@ export default function Disclaimer() {
             {SECTIONS.map((s) => (
               <section key={s.title} className="mt-8">
                 <h2 className="text-lg font-bold text-slate-900 mb-3">{s.title}</h2>
-                {s.paras.map((p, i) => (
-                  <p key={i} className="text-sm text-slate-600 leading-relaxed mb-3">{p}</p>
+                {s.paras.map((p) => (
+                  <p key={p} className="text-sm text-slate-600 leading-relaxed mb-3">{p}</p>
                 ))}
               </section>
             ))}

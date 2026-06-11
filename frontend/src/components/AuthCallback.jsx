@@ -20,6 +20,7 @@ const AuthCallback = () => {
         setUser(data);
         navigate("/account", { replace: true, state: { user: data } });
       } catch (e) {
+        console.warn("Google session exchange failed:", e);
         navigate("/login", { replace: true });
       }
     })();

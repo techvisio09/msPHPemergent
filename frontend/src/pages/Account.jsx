@@ -28,8 +28,8 @@ const OrderCard = ({ order, format }) => {
         </span>
       </div>
       <div className="mt-3 space-y-1.5">
-        {order.items.map((i, idx) => (
-          <div key={`${i.id}-${idx}`} className="flex justify-between text-sm">
+        {order.items.map((i) => (
+          <div key={i.id} className="flex justify-between text-sm">
             <span className="text-slate-600">{i.name} × {i.qty}</span>
             <span className="font-semibold text-slate-900">{format(i.price * i.qty)}</span>
           </div>

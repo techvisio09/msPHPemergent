@@ -14,7 +14,7 @@ const FAQ = () => (
       </div>
       <Accordion type="single" collapsible className="space-y-3">
         {faqs.map((f, i) => (
-          <AccordionItem key={i} value={`item-${i}`} className="bg-white border border-slate-200 rounded-xl px-5">
+          <AccordionItem key={f.q} value={`item-${i}`} className="bg-white border border-slate-200 rounded-xl px-5">
             <AccordionTrigger className="text-left font-semibold text-slate-900 hover:no-underline">{f.q}</AccordionTrigger>
             <AccordionContent className="text-slate-600 text-sm leading-relaxed">{f.a}</AccordionContent>
           </AccordionItem>

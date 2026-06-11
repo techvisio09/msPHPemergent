@@ -40,7 +40,7 @@ export const PayPalIcon = ({ className = "" }) => (
   </span>
 );
 
-export const PaymentRow = ({ size = "md" }) => (
+export const PaymentRow = () => (
   <div className="flex items-center gap-2 flex-wrap">
     <VisaIcon />
     <MasterCardIcon />

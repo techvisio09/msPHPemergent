@@ -102,7 +102,7 @@ const TrustBar = () => (
     <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between">
       <div className="flex items-center gap-6">
         <div className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 bg-emerald-400 rounded-full" />100% Genuine Microsoft Products</div>
-        <div className="flex items-center gap-1.5"><div className="flex">{[...Array(5)].map((_, i) => <Star key={i} className="w-3 h-3 fill-yellow-400 text-yellow-400" />)}</div><span className="font-semibold">4.6/5</span><a href="#reviews" className="text-slate-300 hover:text-white">(4,722+ Reviews)</a></div>
+        <div className="flex items-center gap-1.5"><div className="flex">{[1, 2, 3, 4, 5].map((n) => <Star key={n} className="w-3 h-3 fill-yellow-400 text-yellow-400" />)}</div><span className="font-semibold">4.6/5</span><a href="#reviews" className="text-slate-300 hover:text-white">(4,722+ Reviews)</a></div>
         <div className="flex items-center gap-1.5"><Zap className="w-3.5 h-3.5 text-yellow-400" />Instant Digital Delivery</div>
       </div>
       <div className="flex items-center gap-4">

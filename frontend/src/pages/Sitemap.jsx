@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { findProduct } from "../data/variants";
-import { Home, ShoppingBag, Shield, FileText, Monitor, Apple, AppWindow, Bug } from "lucide-react";
+import { Home, ShoppingBag, FileText, Monitor, Apple, AppWindow, Bug } from "lucide-react";
 
 // Each product entry: [label, name-slug-in-catalog, fallbackRoute]
 const resolve = (slug, fallback) => {

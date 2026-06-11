@@ -12,22 +12,14 @@ import { useToast } from "../hooks/use-toast";
 import { Button } from "../components/ui/button";
 import { Stars, MoreOptionsSection, ProductReviewsSection, CompareSection, ProductFaqSection } from "./ProductDetailSections";
 import {
-  Star, ShieldCheck, Zap, RotateCcw, Check, ShoppingCart,
-  Monitor, Cpu, MemoryStick, HardDrive, Tv, Wifi, Phone, Mail, Minus, Plus, Flame, BadgeCheck, Laptop,
-} from "lucide-react";
-
-const APP_LABELS = { word: "Word", excel: "Excel", powerpoint: "PowerPoint", outlook: "Outlook", access: "Access", publisher: "Publisher" };
+  APP_LABELS, OptionSelector, TrustChips, VerifiedReviewsBox,
+  DescriptionSection, SystemRequirementsSection, HelpAndWhyBuy,
+} from "./ProductDetailInfo";
+import { Zap, RotateCcw, Check, ShoppingCart, Minus, Plus, Flame } from "lucide-react";
 
 const soldLabel = (reviews) => {
   const n = Math.round((reviews || 100) * 1.5);
   return n >= 1000 ? `${(n / 1000).toFixed(1)}K+` : `${n}+`;
-};
-
-const optionClass = (active, available) => {
-  const base = "text-sm font-medium px-4 py-2 rounded-lg border transition ";
-  if (active) return base + "border-blue-600 bg-blue-50 text-blue-700 ring-1 ring-blue-600";
-  if (available) return base + "border-slate-300 text-slate-700 hover:border-blue-400";
-  return base + "border-slate-200 text-slate-400 opacity-50 blur-[0.6px] cursor-not-allowed";
 };
 
 const getCategoryLabel = (cur, isMac) => {
@@ -35,6 +27,44 @@ const getCategoryLabel = (cur, isMac) => {
   if (cur.base === "project" || cur.base === "visio") return "Microsoft Apps";
   return isMac ? "Office For Mac" : "Office For Windows";
 };
+
+const buildProductFaqs = (product) => [
+  { q: `Is ${product.name} a one-time purchase?`, a: "Yes. This is a one-time purchase with a lifetime license — there are no monthly or yearly subscription fees. You pay once and own the software permanently on your device." },
+  { q: "How will I receive my product key?", a: "Your genuine product key is delivered to your email within 15-30 minutes of purchase, along with official download links and step-by-step activation instructions." },
+  { q: "Is this a genuine product?", a: `Absolutely. ${COMPANY.brand} only sells 100% genuine licenses sourced from authorized distributors. Every key is verified before delivery and activates directly with the official vendor.` },
+  { q: "What if I need help with installation?", a: `Our support team provides free installation and activation assistance. Call ${COMPANY.phone} or email ${COMPANY.email} — we're available ${COMPANY.hours}.` },
+  { q: "What is your refund policy?", a: "We offer a 30-day money-back guarantee. If your license cannot be activated and our team can't resolve the issue, you'll receive a full refund — no questions asked." },
+];
+
+const ProductBadges = ({ product, year }) => (
+  <div className="flex items-center flex-wrap gap-2 mb-3" data-testid="product-badges">
+    <span className="text-xs font-semibold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-md">{product.platform}</span>
+    {year && <span className="text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md">{year}</span>}
+    <span className="text-xs font-semibold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-md flex items-center gap-1"><Check className="w-3 h-3" />In Stock</span>
+    <span className="text-xs font-semibold bg-amber-50 text-amber-700 px-2.5 py-1 rounded-md">One Time Purchase Lifetime License</span>
+  </div>
+);
+
+const IncludesRow = ({ apps }) => (
+  <div className="mt-5" data-testid="includes-section">
+    <p className="text-sm font-semibold text-slate-700 mb-2">Includes:</p>
+    <div className="flex flex-wrap gap-2.5">
+      {apps.map((a) => (
+        <div key={a} className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+          <img src={appIcons[a]} alt={APP_LABELS[a] || a} className="w-6 h-6 object-contain" />
+          <span className="text-xs font-medium text-slate-700">{APP_LABELS[a] || a}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+const StockStatus = ({ inStock }) =>
+  inStock === false ? (
+    <p className="mt-3 text-sm text-red-600 flex items-center gap-1.5" data-testid="stock-status"><span className="w-2 h-2 rounded-full bg-red-500" />Currently Out of Stock — check back soon</p>
+  ) : (
+    <p className="mt-3 text-sm text-emerald-700 flex items-center gap-1.5" data-testid="stock-status"><span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />In Stock - Ready for Instant Delivery</p>
+  );
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -57,34 +87,25 @@ const ProductDetail = () => {
   const osAvailable = (os) => baseGroup.some((p) => p.version === cur.version && p.os === os);
   const versionAvailable = (v) => baseGroup.some((p) => p.version === v && p.os === cur.os);
 
-  const optionClass = (active, available) =>
-    `text-sm font-medium px-4 py-2 rounded-lg border transition ${
-      active
-        ? "border-blue-600 bg-blue-50 text-blue-700 ring-1 ring-blue-600"
-        : available
-        ? "border-slate-300 text-slate-700 hover:border-blue-400"
-        : "border-slate-200 text-slate-400 opacity-50 blur-[0.6px] cursor-not-allowed"
-    }`;
-
+  const goTo = (target) => { if (target && target.id !== product.id) navigate(`/product/${target.id}`); };
   const pickEdition = (ed) => {
     if (!editionAvailable(ed)) return;
-    const t = baseGroup.find((p) => p.version === cur.version && p.os === cur.os && p.edition === ed);
-    if (t && t.id !== product.id) navigate(`/product/${t.id}`);
+    goTo(baseGroup.find((p) => p.version === cur.version && p.os === cur.os && p.edition === ed));
   };
   const pickOS = (os) => {
     if (!osAvailable(os)) return;
-    const t =
+    goTo(
       baseGroup.find((p) => p.version === cur.version && p.os === os && p.edition === cur.edition) ||
-      baseGroup.find((p) => p.version === cur.version && p.os === os);
-    if (t && t.id !== product.id) navigate(`/product/${t.id}`);
+      baseGroup.find((p) => p.version === cur.version && p.os === os)
+    );
   };
   const pickVersion = (v) => {
     if (!versionAvailable(v)) return;
-    const t =
+    goTo(
       baseGroup.find((p) => p.version === v && p.os === cur.os && p.edition === cur.edition) ||
       baseGroup.find((p) => p.version === v && p.os === cur.os) ||
-      baseGroup.find((p) => p.version === v);
-    if (t && t.id !== product.id) navigate(`/product/${t.id}`);
+      baseGroup.find((p) => p.version === v)
+    );
   };
   const versionLabel = (v) => (cur.base === "windows" ? `Windows ${v}` : v);
 
@@ -102,42 +123,6 @@ const ProductDetail = () => {
     ...samePlatform.filter((p) => !variantSiblings.some((g) => g.id === p.id)),
   ].slice(0, 3);
   const youMayLike = catalog.filter((p) => p.id !== product.id).sort((a, b) => (b.reviews || 0) - (a.reviews || 0)).slice(0, 4);
-
-  const categoryLabel = getCategoryLabel(cur, isMac);
-
-  const sysReq = isMac
-    ? [
-        { icon: Monitor, k: "Operating System", v: "macOS 11 Big Sur or later" },
-        { icon: Cpu, k: "Processor", v: "Intel or Apple Silicon (M1/M2/M3)" },
-        { icon: MemoryStick, k: "RAM", v: "4 GB RAM" },
-        { icon: HardDrive, k: "Storage", v: "10 GB available disk space" },
-        { icon: Tv, k: "Display", v: "1280 x 800 screen resolution" },
-        { icon: Wifi, k: "Internet", v: "Internet connectivity for activation" },
-      ]
-    : [
-        { icon: Monitor, k: "Operating System", v: "Windows 10 or Windows 11" },
-        { icon: Cpu, k: "Processor", v: "1.6 GHz or faster, 2-core processor" },
-        { icon: MemoryStick, k: "RAM", v: "4 GB RAM (64-bit)" },
-        { icon: HardDrive, k: "Storage", v: "4 GB available disk space" },
-        { icon: Tv, k: "Display", v: "1280 x 768 screen resolution" },
-        { icon: Wifi, k: "Internet", v: "Internet connectivity for activation" },
-      ];
-
-  const productFaqs = [
-    { q: `Is ${product.name} a one-time purchase?`, a: "Yes. This is a one-time purchase with a lifetime license — there are no monthly or yearly subscription fees. You pay once and own the software permanently on your device." },
-    { q: "How will I receive my product key?", a: "Your genuine product key is delivered to your email within 15-30 minutes of purchase, along with official download links and step-by-step activation instructions." },
-    { q: "Is this a genuine product?", a: `Absolutely. ${COMPANY.brand} only sells 100% genuine licenses sourced from authorized distributors. Every key is verified before delivery and activates directly with the official vendor.` },
-    { q: "What if I need help with installation?", a: `Our support team provides free installation and activation assistance. Call ${COMPANY.phone} or email ${COMPANY.email} — we're available ${COMPANY.hours}.` },
-    { q: "What is your refund policy?", a: "We offer a 30-day money-back guarantee. If your license cannot be activated and our team can't resolve the issue, you'll receive a full refund — no questions asked." },
-  ];
-
-  const descBullets = [
-    "One-time purchase — no monthly or yearly fees",
-    "Lifetime license with free security updates",
-    "Official product key delivered instantly by email",
-    "Free customer support for installation and activation",
-    `Compatible with ${isMac ? "macOS" : "Windows"} operating system`,
-  ];
 
   return (
     <>
@@ -161,12 +146,7 @@ const ProductDetail = () => {
 
             {/* Info */}
             <div>
-              <div className="flex items-center flex-wrap gap-2 mb-3" data-testid="product-badges">
-                <span className="text-xs font-semibold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-md">{product.platform}</span>
-                {cur.year && <span className="text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md">{cur.year}</span>}
-                <span className="text-xs font-semibold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-md flex items-center gap-1"><Check className="w-3 h-3" />In Stock</span>
-                <span className="text-xs font-semibold bg-amber-50 text-amber-700 px-2.5 py-1 rounded-md">One Time Purchase Lifetime License</span>
-              </div>
+              <ProductBadges product={product} year={cur.year} />
 
               <h1 className="text-2xl lg:text-3xl font-bold text-slate-900 leading-snug" data-testid="product-title">{product.name}</h1>
 
@@ -176,91 +156,22 @@ const ProductDetail = () => {
                 <span className="text-sm text-slate-500">({(product.reviews || 0).toLocaleString()} reviews)</span>
               </div>
 
-              {/* Includes */}
-              {product.apps && product.apps.length > 0 && (
-                <div className="mt-5" data-testid="includes-section">
-                  <p className="text-sm font-semibold text-slate-700 mb-2">Includes:</p>
-                  <div className="flex flex-wrap gap-2.5">
-                    {product.apps.map((a) => (
-                      <div key={a} className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
-                        <img src={appIcons[a]} alt={APP_LABELS[a] || a} className="w-6 h-6 object-contain" />
-                        <span className="text-xs font-medium text-slate-700">{APP_LABELS[a] || a}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+              {product.apps && product.apps.length > 0 && <IncludesRow apps={product.apps} />}
 
-              {/* Version selector */}
               {versions.length > 0 && (
-                <div className="mt-5" data-testid="version-selector">
-                  <p className="text-sm font-semibold text-slate-700 mb-2">Version: <span className="font-normal text-slate-500">{versionLabel(cur.version)}</span></p>
-                  <div className="flex flex-wrap gap-2">
-                    {versions.map((v) => {
-                      const avail = versionAvailable(v);
-                      return (
-                        <button
-                          key={v}
-                          onClick={() => pickVersion(v)}
-                          disabled={!avail}
-                          title={avail ? undefined : "Not available for this configuration"}
-                          data-testid={`version-option-${v}`}
-                          className={optionClass(cur.version === v, avail)}
-                        >
-                          {versionLabel(v)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                <OptionSelector title="Version" testPrefix="version" className="mt-5"
+                  currentValue={cur.version} currentLabel={versionLabel(cur.version)}
+                  options={versions} isAvailable={versionAvailable} onPick={pickVersion} getLabel={versionLabel} />
               )}
-
-              {/* Edition selector */}
               {editions.length > 0 && (
-                <div className="mt-4" data-testid="edition-selector">
-                  <p className="text-sm font-semibold text-slate-700 mb-2">Edition: <span className="font-normal text-slate-500">{cur.edition}</span></p>
-                  <div className="flex flex-wrap gap-2">
-                    {editions.map((ed) => {
-                      const avail = editionAvailable(ed);
-                      return (
-                        <button
-                          key={ed}
-                          onClick={() => pickEdition(ed)}
-                          disabled={!avail}
-                          title={avail ? undefined : "Not available for this configuration"}
-                          data-testid={`edition-option-${ed.toLowerCase().replace(/\s+/g, "-")}`}
-                          className={optionClass(cur.edition === ed, avail)}
-                        >
-                          {ed}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                <OptionSelector title="Edition" testPrefix="edition"
+                  currentValue={cur.edition} currentLabel={cur.edition}
+                  options={editions} isAvailable={editionAvailable} onPick={pickEdition} />
               )}
-
-              {/* OS selector */}
               {osOptions.length > 0 && (
-                <div className="mt-4" data-testid="os-selector">
-                  <p className="text-sm font-semibold text-slate-700 mb-2">Operating system: <span className="font-normal text-slate-500">{cur.os}</span></p>
-                  <div className="flex flex-wrap gap-2">
-                    {osOptions.map((os) => {
-                      const avail = osAvailable(os);
-                      return (
-                        <button
-                          key={os}
-                          onClick={() => pickOS(os)}
-                          disabled={!avail}
-                          title={avail ? undefined : "Not available for this configuration"}
-                          data-testid={`os-option-${os.toLowerCase()}`}
-                          className={optionClass(cur.os === os, avail) + " px-5"}
-                        >
-                          {os}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                <OptionSelector title="Operating system" testPrefix="os" btnClass=" px-5"
+                  currentValue={cur.os} currentLabel={cur.os}
+                  options={osOptions} isAvailable={osAvailable} onPick={pickOS} />
               )}
 
               {/* Price */}
@@ -289,122 +200,19 @@ const ProductDetail = () => {
                 </Button>
               </div>
 
-              {product.inStock === false ? (
-                <p className="mt-3 text-sm text-red-600 flex items-center gap-1.5" data-testid="stock-status"><span className="w-2 h-2 rounded-full bg-red-500" />Currently Out of Stock — check back soon</p>
-              ) : (
-                <p className="mt-3 text-sm text-emerald-700 flex items-center gap-1.5" data-testid="stock-status"><span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />In Stock - Ready for Instant Delivery</p>
-              )}
-
-              {/* Trust chips */}
-              <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2 pt-5 border-t border-slate-200">
-                {[
-                  { i: Laptop, t: "1 Device" },
-                  { i: Zap, t: "Instant Delivery" },
-                  { i: ShieldCheck, t: "100% Genuine" },
-                  { i: RotateCcw, t: "30-Day Guarantee" },
-                ].map((f, i) => (
-                  <div key={i} className="flex flex-col items-center gap-1.5 bg-slate-50 rounded-xl py-3 px-2 text-center">
-                    <f.i className="w-5 h-5 text-blue-600" />
-                    <span className="text-xs font-medium text-slate-700">{f.t}</span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Verified reviews box */}
-              <div className="mt-4 flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-3" data-testid="verified-reviews-box">
-                <div className="flex items-center gap-2">
-                  <BadgeCheck className="w-6 h-6 text-emerald-600" />
-                  <div>
-                    <p className="text-sm font-semibold text-slate-900">Verified Reviews</p>
-                    <p className="text-xs text-slate-500">5,519 reviews</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xl font-bold text-slate-900">4.6</span>
-                  <Stars value={4.6} size="w-3.5 h-3.5" />
-                </div>
-              </div>
+              <StockStatus inStock={product.inStock} />
+              <TrustChips />
+              <VerifiedReviewsBox />
             </div>
           </div>
 
-          {/* ============ PRODUCT DESCRIPTION ============ */}
-          <div className="mt-8 bg-white rounded-2xl border border-slate-200 p-6 lg:p-10" data-testid="description-section">
-            <h2 className="text-xl font-bold text-slate-900 mb-4">Product Description</h2>
-            <p className="text-slate-700 leading-relaxed">
-              {product.name} is a genuine one-time-purchase license with lifetime validity — no subscription costs, ever.
-              {product.apps && product.apps.length > 0 && ` It includes ${product.apps.map((a) => APP_LABELS[a] || a).join(", ")} — everything you need to stay productive at home, school or work.`}
-              {" "}Fully compatible with {isMac ? "macOS Big Sur and later" : "Windows 10 and Windows 11"}. Your official product key is emailed
-              within minutes of purchase along with download links and activation instructions, backed by our free expert support.
-            </p>
-            <ul className="mt-5 grid sm:grid-cols-2 gap-x-8 gap-y-2.5">
-              {descBullets.map((x) => (
-                <li key={x} className="flex items-start gap-2 text-sm text-slate-700">
-                  <span className="w-5 h-5 mt-0.5 shrink-0 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center"><Check className="w-3 h-3" /></span>{x}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6 flex flex-wrap gap-3">
-              {["1-Time Purchase", "1 Desktop", cur.os].map((c) => (
-                <span key={c} className="text-sm font-semibold bg-blue-50 text-blue-700 px-4 py-2 rounded-lg">{c}</span>
-              ))}
-            </div>
-          </div>
-
-          {/* ============ SYSTEM REQUIREMENTS ============ */}
-          <div className="mt-8 bg-white rounded-2xl border border-slate-200 p-6 lg:p-10" data-testid="system-requirements-section">
-            <h2 className="text-xl font-bold text-slate-900 mb-5">System Requirements</h2>
-            <div className="grid sm:grid-cols-2 gap-3">
-              {sysReq.map((r) => (
-                <div key={r.k} className="flex items-center gap-3 bg-slate-50 rounded-xl px-4 py-3.5">
-                  <r.icon className="w-5 h-5 text-blue-600 shrink-0" />
-                  <div>
-                    <p className="text-xs text-slate-500">{r.k}</p>
-                    <p className="text-sm font-medium text-slate-900">{r.v}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* ============ NEED HELP + WHY BUY ============ */}
-          <div className="mt-8 grid lg:grid-cols-2 gap-6">
-            <div className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl p-6 lg:p-8 text-white" data-testid="need-help-card">
-              <h3 className="text-lg font-bold">Need help?</h3>
-              <p className="text-blue-100 text-sm mt-1.5">Our dedicated support team is ready to take your call</p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <a href={`tel:${COMPANY.phone}`} className="flex items-center gap-2 bg-white text-blue-700 font-semibold text-sm px-4 py-2.5 rounded-full hover:bg-blue-50 transition" data-testid="call-us-btn"><Phone className="w-4 h-4" />Call us at {COMPANY.phone}</a>
-                <Link to="/page/contact-us" className="flex items-center gap-2 border border-white/50 text-white font-semibold text-sm px-4 py-2.5 rounded-full hover:bg-white/10 transition" data-testid="email-us-btn"><Mail className="w-4 h-4" />Email us</Link>
-              </div>
-            </div>
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 lg:p-8" data-testid="why-buy-card">
-              <h3 className="text-lg font-bold text-slate-900 mb-4">Why Buy From Us?</h3>
-              <div className="grid grid-cols-3 gap-3">
-                {[
-                  { i: ShieldCheck, t: "100% Genuine", s: "Official products", c: "text-emerald-600 bg-emerald-50" },
-                  { i: Zap, t: "Instant Delivery", s: "Key in minutes", c: "text-amber-600 bg-amber-50" },
-                  { i: RotateCcw, t: "30-Day Guarantee", s: "Full refund", c: "text-rose-600 bg-rose-50" },
-                ].map((f) => (
-                  <div key={f.t} className="text-center">
-                    <div className={`w-10 h-10 mx-auto rounded-full flex items-center justify-center ${f.c}`}><f.i className="w-5 h-5" /></div>
-                    <p className="text-sm font-semibold text-slate-900 mt-2">{f.t}</p>
-                    <p className="text-xs text-slate-500">{f.s}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* ============ MORE OPTIONS ============ */}
-          <MoreOptionsSection items={moreOptions} categoryLabel={categoryLabel} />
-
-          {/* ============ CUSTOMER REVIEWS ============ */}
+          <DescriptionSection product={product} isMac={isMac} curOs={cur.os} />
+          <SystemRequirementsSection isMac={isMac} />
+          <HelpAndWhyBuy />
+          <MoreOptionsSection items={moreOptions} categoryLabel={getCategoryLabel(cur, isMac)} />
           <ProductReviewsSection />
-
-          {/* ============ COMPARE SIMILAR ============ */}
           <CompareSection product={product} compareItems={compareItems} />
-
-          {/* ============ FAQ ============ */}
-          <ProductFaqSection productName={product.name} faqs={productFaqs} />
+          <ProductFaqSection productName={product.name} faqs={buildProductFaqs(product)} />
 
           {/* ============ YOU MAY ALSO LIKE ============ */}
           <div className="mt-10 mb-4" data-testid="you-may-also-like-section">

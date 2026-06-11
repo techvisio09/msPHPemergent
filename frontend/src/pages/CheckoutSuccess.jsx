@@ -46,13 +46,13 @@ export default function CheckoutSuccess() {
         }
         setTimeout(() => poll(attempt + 1), POLL_INTERVAL);
       } catch (e) {
+        console.error("Payment status check failed:", e);
         if (!cancelled) setState({ phase: "error", order: null });
       }
     };
     poll(0);
     return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId]);
+  }, [sessionId, clear]);
 
   return (
     <>

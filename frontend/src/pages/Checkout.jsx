@@ -69,7 +69,7 @@ const Checkout = () => {
           <Link to="/" className="flex items-center gap-2.5"><Logo className="w-10 h-10" status={false} /><div className="font-bold text-slate-900">{COMPANY.brand}</div></Link>
           <div className="flex items-center gap-3 sm:gap-5 text-xs text-slate-600 flex-wrap">
             <div className="hidden sm:block"><div className="font-semibold text-slate-900">Shopper Approved</div><div>5,519+ verified reviews</div></div>
-            <div className="flex items-center gap-1"><div className="flex">{[...Array(5)].map((_, i) => <Star key={i} className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />)}</div><span className="font-bold text-slate-900">4.6</span></div>
+            <div className="flex items-center gap-1"><div className="flex">{[1, 2, 3, 4, 5].map((n) => <Star key={n} className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />)}</div><span className="font-bold text-slate-900">4.6</span></div>
             <a href={`tel:${COMPANY.phone}`} className="flex items-center gap-1.5 font-semibold text-slate-900"><Phone className="w-4 h-4 text-blue-600" />+1 {COMPANY.phone.replace(/^1-/, "")}</a>
             <span className="flex items-center gap-1.5 text-emerald-700 font-semibold"><Lock className="w-4 h-4" />Secure Checkout</span>
           </div>

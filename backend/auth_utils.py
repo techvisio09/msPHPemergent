@@ -56,11 +56,12 @@ def public_user(user: dict) -> dict:
 async def _user_from_jwt(token: str):
     try:
         payload = jwt.decode(token, get_jwt_secret(), algorithms=[JWT_ALGORITHM])
-    except jwt.InvalidTokenError:
+        if payload.get("type") != "access":
+            return None
+        user_id = payload["sub"]
+    except (jwt.InvalidTokenError, KeyError):
         return None
-    if payload.get("type") != "access":
-        return None
-    return await db.users.find_one({"user_id": payload["sub"]}, {"_id": 0})
+    return await db.users.find_one({"user_id": user_id}, {"_id": 0})
 
 
 async def _user_from_session(session_token: str):

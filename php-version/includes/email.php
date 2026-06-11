@@ -103,15 +103,15 @@ function fulfill_order(int $orderId): void
     $items = $itemsStmt->fetchAll();
 
     $assignments = [];
+    $keyStmt = $pdo->prepare('SELECT id, license_key FROM license_keys WHERE product_slug = ? AND status = "available" LIMIT 1');
+    $assignStmt = $pdo->prepare('UPDATE license_keys SET status = "assigned", order_id = ?, assigned_at = NOW() WHERE id = ?');
     foreach ($items as $item) {
         if ($item['product_slug'] === 'proassist-premium') continue;
         for ($i = 0; $i < (int)$item['qty']; $i++) {
-            $keyStmt = $pdo->prepare('SELECT id, license_key FROM license_keys WHERE product_slug = ? AND status = "available" LIMIT 1');
             $keyStmt->execute([$item['product_slug']]);
             $keyRow = $keyStmt->fetch();
             if ($keyRow) {
-                $pdo->prepare('UPDATE license_keys SET status = "assigned", order_id = ?, assigned_at = NOW() WHERE id = ?')
-                    ->execute([$orderId, $keyRow['id']]);
+                $assignStmt->execute([$orderId, $keyRow['id']]);
             }
             $assignments[] = ['name' => $item['name'], 'image' => $item['image'], 'key' => $keyRow['license_key'] ?? null];
         }

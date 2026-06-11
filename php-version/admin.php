@@ -85,16 +85,18 @@ include __DIR__ . '/includes/header.php';
       <table class="table table-hover align-middle mb-0" data-testid="admin-products-table">
         <thead><tr><th>Product</th><th style="width:120px">Price</th><th style="width:120px">Was</th><th style="width:150px">Badge</th><th style="width:90px"></th></tr></thead>
         <tbody>
-          <?php foreach ($pdo->query('SELECT * FROM products ORDER BY id') as $p): ?>
+          <?php foreach ($pdo->query('SELECT * FROM products ORDER BY id') as $p): $fid = 'pf-' . esc($p['slug']); ?>
             <tr>
-              <form method="post">
-                <input type="hidden" name="action" value="update_product"><input type="hidden" name="slug" value="<?= esc($p['slug']) ?>">
-                <td class="small"><div class="d-flex align-items-center gap-2"><img src="<?= esc($p['image']) ?>" style="width:34px;height:34px;object-fit:contain;" class="bg-body-tertiary rounded" alt=""><?= esc($p['name']) ?></div></td>
-                <td><input name="price" class="form-control form-control-sm" value="<?= esc($p['price']) ?>"></td>
-                <td><input name="original_price" class="form-control form-control-sm" value="<?= esc($p['original_price'] ?? '') ?>"></td>
-                <td><input name="badge" class="form-control form-control-sm" value="<?= esc($p['badge'] ?? '') ?>" placeholder="—"></td>
-                <td><button class="btn btn-sm btn-primary">Save</button></td>
-              </form>
+              <td class="small"><div class="d-flex align-items-center gap-2"><img src="<?= esc($p['image']) ?>" style="width:34px;height:34px;object-fit:contain;" class="bg-body-tertiary rounded" alt=""><?= esc($p['name']) ?></div></td>
+              <td><input name="price" form="<?= $fid ?>" class="form-control form-control-sm" value="<?= esc($p['price']) ?>"></td>
+              <td><input name="original_price" form="<?= $fid ?>" class="form-control form-control-sm" value="<?= esc($p['original_price'] ?? '') ?>"></td>
+              <td><input name="badge" form="<?= $fid ?>" class="form-control form-control-sm" value="<?= esc($p['badge'] ?? '') ?>" placeholder="—"></td>
+              <td>
+                <form method="post" id="<?= $fid ?>">
+                  <input type="hidden" name="action" value="update_product"><input type="hidden" name="slug" value="<?= esc($p['slug']) ?>">
+                  <button class="btn btn-sm btn-primary">Save</button>
+                </form>
+              </td>
             </tr>
           <?php endforeach; ?>
         </tbody>

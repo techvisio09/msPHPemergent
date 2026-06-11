@@ -59,6 +59,7 @@ $err = curl_error($ch);
 curl_close($ch);
 
 if ($err || !$res) {
+    error_log('OpenAI chat request failed: ' . ($err ?: 'empty response'));
     echo json_encode(['reply' => 'Sorry, I could not reach the assistant right now. Please call ' . SITE_PHONE . ' or email ' . SITE_EMAIL . '.']);
     exit;
 }

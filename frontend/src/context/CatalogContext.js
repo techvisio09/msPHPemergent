@@ -21,6 +21,7 @@ export const CatalogProvider = ({ children }) => {
           .map((p) => ({ ...p, discount: p.originalPrice ? `-${Math.round((1 - p.price / p.originalPrice) * 100)}%` : null }));
         setState({ allProducts: data, products, businessProducts, loading: false, error: false });
       } catch (e) {
+        console.error("Catalog load failed:", e);
         if (!cancelled) setState((s) => ({ ...s, loading: false, error: true }));
       }
     })();

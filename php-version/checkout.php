@@ -50,7 +50,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $proto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
             $baseUrl = $proto . '://' . $_SERVER['HTTP_HOST'] . rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/';
             try {
-                $orderRow = $pdo->query('SELECT * FROM orders WHERE id = ' . $orderId)->fetch();
+                $orderStmt = $pdo->prepare('SELECT * FROM orders WHERE id = ?');
+                $orderStmt->execute([$orderId]);
+                $orderRow = $orderStmt->fetch();
                 $session = stripe_create_session($orderRow, $baseUrl);
                 $pdo->prepare('UPDATE orders SET stripe_session_id = ? WHERE id = ?')->execute([$session['id'], $orderId]);
                 header('Location: ' . $session['url']);
@@ -197,7 +199,7 @@ include __DIR__ . '/includes/header.php';
           </div>
         <?php endif; ?>
         <hr>
-        <div class="d-flex justify-content-between small mb-2"><span class="text-secondary">Subtotal</span><span class="fw-semibold"><?= format_price($total) ?></span></div>
+        <div class="d-flex justify-content-between small mb-2"><span class="text-secondary">Subtotal</span><span class="fw-semibold"><?= format_price($subtotal) ?></span></div>
         <div class="d-flex justify-content-between"><span class="fw-bold">Total</span><span class="fw-bold text-primary fs-5" data-testid="checkout-total"><?= format_price($total) ?></span></div>
         <div class="mt-4 p-3 bg-body-tertiary rounded small">
           <div class="fw-bold mb-1">Need Assistance?</div>

@@ -43,7 +43,7 @@ const Business = () => {
                     <h3 className="text-xs font-semibold line-clamp-2 min-h-[32px]">{p.name}</h3>
                     <div className="flex items-center gap-1 mt-1.5">
                       <div className="flex">
-                        {[...Array(5)].map((_, i) => <Star key={i} className={`w-3 h-3 ${i < Math.floor(p.rating) ? "fill-yellow-400 text-yellow-400" : "text-slate-200 fill-slate-200"}`} />)}
+                        {[1, 2, 3, 4, 5].map((n) => <Star key={n} className={`w-3 h-3 ${n <= Math.floor(p.rating) ? "fill-yellow-400 text-yellow-400" : "text-slate-200 fill-slate-200"}`} />)}
                       </div>
                       <span className="text-[10px] text-slate-500">{p.rating} ({p.reviews})</span>
                     </div>

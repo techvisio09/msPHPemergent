@@ -11,7 +11,8 @@ export const AuthProvider = ({ children }) => {
     try {
       const { data } = await api.get("/api/auth/me");
       setUser(data);
-    } catch (e) {
+    } catch {
+      // No active session — user is simply not authenticated.
       setUser(false);
     }
   }, []);
@@ -39,7 +40,12 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
-    try { await api.post("/api/auth/logout"); } catch (e) { /* ignore */ }
+    try {
+      await api.post("/api/auth/logout");
+    } catch (e) {
+      // Session is cleared client-side regardless; log for diagnostics.
+      console.warn("Logout request failed:", e);
+    }
     setUser(false);
   };
 

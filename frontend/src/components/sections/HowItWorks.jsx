@@ -16,7 +16,7 @@ const HowItWorks = () => (
       <p className="mt-3 text-slate-600 max-w-2xl mx-auto">Get your authentic Microsoft Office license in four simple steps. Professional support available throughout the process.</p>
 
       <div className="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative">
-        {steps.map((s, i) => (
+        {steps.map((s) => (
           <div key={s.n} className="relative bg-white rounded-2xl p-6 border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all">
             <div className="absolute -top-3 -right-3 text-5xl font-extrabold text-blue-50 select-none">{s.n}</div>
             <div className="relative w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center mb-4 mx-auto">

@@ -40,8 +40,8 @@ export default function LegalPage({ slug }) {
             {page.sections.map((s) => (
               <section key={s.h} className="mt-8">
                 <h2 className="text-lg font-bold text-slate-900 mb-3">{s.h}</h2>
-                {(s.paras || []).map((p, i) => (
-                  <p key={i} className="text-sm text-slate-600 leading-relaxed mb-3">{p}</p>
+                {(s.paras || []).map((p) => (
+                  <p key={p} className="text-sm text-slate-600 leading-relaxed mb-3">{p}</p>
                 ))}
                 {s.list && (
                   <ul className="space-y-2 mb-3">
@@ -52,8 +52,8 @@ export default function LegalPage({ slug }) {
                     ))}
                   </ul>
                 )}
-                {(s.after || []).map((p, i) => (
-                  <p key={i} className="text-sm text-slate-600 leading-relaxed mb-3">{p}</p>
+                {(s.after || []).map((p) => (
+                  <p key={p} className="text-sm text-slate-600 leading-relaxed mb-3">{p}</p>
                 ))}
                 {s.optOutForm && <OptOutForm />}
               </section>

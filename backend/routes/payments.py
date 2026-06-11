@@ -77,7 +77,7 @@ async def create_checkout_session(req: CreateSessionRequest, request: Request):
         product = await db.products.find_one({"id": item.id}, {"_id": 0})
         if not product:
             raise HTTPException(status_code=400, detail=f"Unknown product: {item.id}")
-        if product.get("inStock") is False:
+        if not product.get("inStock", True):
             raise HTTPException(status_code=400, detail=f"'{product['name']}' is currently out of stock")
         subtotal += float(product["price"]) * item.qty
         order_items.append({
