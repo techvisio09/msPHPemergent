@@ -24,8 +24,8 @@ const FAQ = () => (
       <div className="mt-12 text-center bg-white border border-slate-200 rounded-2xl p-8">
         <p className="text-slate-700">Still have questions? We're here to help.</p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
-          <Link to="/shop"><Button className="bg-blue-600 hover:bg-blue-700">Contact Support</Button></Link>
-          <Button variant="outline"><Mail className="w-4 h-4 mr-1.5" />Email Us</Button>
+          <Link to="/page/contact-us"><Button className="bg-blue-600 hover:bg-blue-700">Contact Support</Button></Link>
+          <Link to="/page/contact-us"><Button variant="outline"><Mail className="w-4 h-4 mr-1.5" />Email Us</Button></Link>
         </div>
       </div>
     </div>

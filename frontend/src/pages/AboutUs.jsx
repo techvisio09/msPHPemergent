@@ -156,9 +156,9 @@ const AboutUs = () => {
               <a href={`tel:${COMPANY.phone}`}>
                 <Button size="lg" variant="outline" className="rounded-full h-12 px-8 border-white/60 text-white bg-transparent hover:bg-white/10 hover:text-white" data-testid="about-call-btn"><Phone className="w-4 h-4 mr-1.5" />{COMPANY.phone}</Button>
               </a>
-              <a href={`mailto:${COMPANY.email}`}>
+              <Link to="/page/contact-us">
                 <Button size="lg" variant="outline" className="rounded-full h-12 px-8 border-white/60 text-white bg-transparent hover:bg-white/10 hover:text-white" data-testid="about-email-btn"><Mail className="w-4 h-4 mr-1.5" />Email Us</Button>
-              </a>
+              </Link>
             </div>
           </div>
         </div>

@@ -30,14 +30,21 @@ const FeaturesBar = () => {
           ))}
         </div>
 
-        <div className="mt-8 flex items-start gap-3 flex-wrap">
-          <span className="text-sm font-semibold text-slate-700 pt-1.5">Browse:</span>
-          <div className="flex flex-wrap gap-2">
-            {categories.map((c) => (
-              <Link key={c.slug} to="/shop" className="inline-flex items-center gap-1.5 bg-white border border-slate-200 hover:border-blue-300 hover:text-blue-700 px-3 py-1.5 rounded-full text-xs text-slate-700 transition">
-                <span className="w-1 h-1 bg-slate-400 rounded-full" />{c.name}
-              </Link>
-            ))}
+        <div className="mt-8 flex items-center gap-3">
+          <span className="text-sm font-semibold text-slate-700 shrink-0">Browse:</span>
+          <div className="flex-1 min-w-0 overflow-x-auto" style={{ scrollbarWidth: "thin" }} data-testid="browse-toggle-bar">
+            <div className="flex gap-2 pb-1.5 w-max">
+              {categories.map((c) => (
+                <Link
+                  key={c.slug}
+                  to={c.slug === "microsoft-office-2016" ? "/shop" : `/category/${c.slug}`}
+                  className="inline-flex shrink-0 items-center gap-1.5 bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-700 hover:bg-blue-50 px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-700 transition whitespace-nowrap"
+                  data-testid={`browse-chip-${c.slug}`}
+                >
+                  {c.name}
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </div>

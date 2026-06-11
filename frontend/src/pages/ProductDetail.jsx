@@ -274,19 +274,26 @@ const ProductDetail = () => {
                 <span className="flex items-center gap-1 text-sm text-orange-600 font-semibold" data-testid="sold-count"><Flame className="w-4 h-4" />Over {soldLabel(product.reviews)} Sold</span>
               </div>
 
-              {/* Qty + Add to Cart */}
-              <div className="mt-6 flex items-stretch gap-3">
+              {/* Qty + Add to Cart + Buy Now */}
+              <div className="mt-6 flex items-stretch gap-3 flex-wrap">
                 <div className="flex items-center border border-slate-300 rounded-full overflow-hidden" data-testid="quantity-stepper">
                   <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="px-3.5 h-12 text-slate-600 hover:bg-slate-100 transition" data-testid="qty-decrease" aria-label="Decrease quantity"><Minus className="w-4 h-4" /></button>
                   <span className="w-10 text-center font-semibold text-slate-900" data-testid="qty-value">{qty}</span>
                   <button onClick={() => setQty((q) => q + 1)} className="px-3.5 h-12 text-slate-600 hover:bg-slate-100 transition" data-testid="qty-increase" aria-label="Increase quantity"><Plus className="w-4 h-4" /></button>
                 </div>
-                <Button onClick={addAndToast} size="lg" className="flex-1 bg-blue-600 hover:bg-blue-700 rounded-full h-12 text-base" data-testid="add-to-cart-btn">
+                <Button onClick={addAndToast} disabled={product.inStock === false} size="lg" className="flex-1 min-w-[150px] bg-blue-600 hover:bg-blue-700 rounded-full h-12 text-base" data-testid="add-to-cart-btn">
                   <ShoppingCart className="w-4 h-4 mr-1.5" />Add to Cart
+                </Button>
+                <Button onClick={() => { addToCart(product, qty); navigate("/cart"); }} disabled={product.inStock === false} size="lg" variant="outline" className="flex-1 min-w-[150px] border-2 border-blue-600 text-blue-700 hover:bg-blue-50 rounded-full h-12 text-base font-bold" data-testid="buy-now-btn">
+                  <Zap className="w-4 h-4 mr-1.5" />Buy Now
                 </Button>
               </div>
 
-              <p className="mt-3 text-sm text-emerald-700 flex items-center gap-1.5" data-testid="stock-status"><span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />In Stock - Ready for Instant Delivery</p>
+              {product.inStock === false ? (
+                <p className="mt-3 text-sm text-red-600 flex items-center gap-1.5" data-testid="stock-status"><span className="w-2 h-2 rounded-full bg-red-500" />Currently Out of Stock — check back soon</p>
+              ) : (
+                <p className="mt-3 text-sm text-emerald-700 flex items-center gap-1.5" data-testid="stock-status"><span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />In Stock - Ready for Instant Delivery</p>
+              )}
 
               {/* Trust chips */}
               <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2 pt-5 border-t border-slate-200">
@@ -366,7 +373,7 @@ const ProductDetail = () => {
               <p className="text-blue-100 text-sm mt-1.5">Our dedicated support team is ready to take your call</p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <a href={`tel:${COMPANY.phone}`} className="flex items-center gap-2 bg-white text-blue-700 font-semibold text-sm px-4 py-2.5 rounded-full hover:bg-blue-50 transition" data-testid="call-us-btn"><Phone className="w-4 h-4" />Call us at {COMPANY.phone}</a>
-                <a href={`mailto:${COMPANY.email}`} className="flex items-center gap-2 border border-white/50 text-white font-semibold text-sm px-4 py-2.5 rounded-full hover:bg-white/10 transition" data-testid="email-us-btn"><Mail className="w-4 h-4" />Email us</a>
+                <Link to="/page/contact-us" className="flex items-center gap-2 border border-white/50 text-white font-semibold text-sm px-4 py-2.5 rounded-full hover:bg-white/10 transition" data-testid="email-us-btn"><Mail className="w-4 h-4" />Email us</Link>
               </div>
             </div>
             <div className="bg-white rounded-2xl border border-slate-200 p-6 lg:p-8" data-testid="why-buy-card">

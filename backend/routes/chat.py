@@ -41,6 +41,23 @@ class ChatRequest(BaseModel):
     message: str
 
 
+class LeadRequest(BaseModel):
+    session_id: str
+    name: str
+    email: str
+    phone: str
+    callback_requested: bool = False
+    source: str = "chat_form"
+
+
+@router.post("/leads")
+async def create_lead(req: LeadRequest):
+    lead = req.model_dump()
+    lead["ts"] = datetime.now(timezone.utc).isoformat()
+    await db.leads.update_one({"session_id": req.session_id}, {"$set": lead}, upsert=True)
+    return {"ok": True}
+
+
 def get_chat(session_id: str) -> LlmChat:
     if session_id not in chat_sessions:
         chat_sessions[session_id] = LlmChat(

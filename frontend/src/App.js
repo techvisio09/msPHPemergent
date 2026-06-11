@@ -11,6 +11,7 @@ import Checkout from "./pages/Checkout";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
 import Auth from "./pages/Auth";
 import Account from "./pages/Account";
+import Admin from "./pages/Admin";
 import InfoPage from "./pages/InfoPage";
 import Disclaimer from "./pages/Disclaimer";
 import Sitemap from "./pages/Sitemap";
@@ -49,6 +50,7 @@ const AppRouter = () => {
         <Route path="/login" element={<Auth mode="login" />} />
         <Route path="/register" element={<Auth mode="register" />} />
         <Route path="/account" element={<Account />} />
+        <Route path="/admin" element={<Admin />} />
         <Route path="/page/:slug" element={<InfoPage />} />
         <Route path="/disclaimer" element={<Disclaimer />} />
         <Route path="/sitemap" element={<Sitemap />} />

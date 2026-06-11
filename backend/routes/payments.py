@@ -19,6 +19,7 @@ from emergentintegrations.payments.stripe.checkout import (
 
 from database import db
 from auth_utils import get_user_from_request
+from emails import fulfill_order
 
 router = APIRouter()
 
@@ -76,6 +77,8 @@ async def create_checkout_session(req: CreateSessionRequest, request: Request):
         product = await db.products.find_one({"id": item.id}, {"_id": 0})
         if not product:
             raise HTTPException(status_code=400, detail=f"Unknown product: {item.id}")
+        if product.get("inStock") is False:
+            raise HTTPException(status_code=400, detail=f"'{product['name']}' is currently out of stock")
         subtotal += float(product["price"]) * item.qty
         order_items.append({
             "id": product["id"], "name": product["name"],

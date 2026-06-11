@@ -197,7 +197,7 @@ const MobileMenu = ({ onNavigate }) => {
         </div>
 
         <div className="border-t border-slate-100 mt-2 pt-3 pb-2 px-3 flex items-center justify-between gap-3">
-          <button className="flex items-center gap-1.5 text-sm text-slate-700" data-testid="mobile-ask-ai"><Sparkles className="w-4 h-4 text-blue-600" />Ask AI</button>
+          <button onClick={() => window.dispatchEvent(new Event("ucode-open-chat"))} className="flex items-center gap-1.5 text-sm text-slate-700" data-testid="mobile-ask-ai"><Sparkles className="w-4 h-4 text-blue-600" />UCODE SOFTTECH AI</button>
           <div className="flex items-center gap-1" data-testid="mobile-currency-row">
             {Object.values(CURRENCIES).map((c) => (
               <button
@@ -223,7 +223,7 @@ const HeaderActions = ({ onCartOpen, mobileOpen, onMobileToggle }) => {
   const { user } = useAuth();
   return (
     <div className="flex items-center gap-2">
-      <button className="hidden md:flex items-center gap-1.5 text-sm text-slate-700 hover:text-blue-700 px-2 py-1.5 rounded-md hover:bg-slate-50"><Sparkles className="w-4 h-4 text-blue-600" />Ask AI</button>
+      <button onClick={() => window.dispatchEvent(new Event("ucode-open-chat"))} className="hidden md:flex items-center gap-1.5 text-sm text-slate-700 hover:text-blue-700 px-2 py-1.5 rounded-md hover:bg-slate-50" data-testid="header-ask-ai"><Sparkles className="w-4 h-4 text-blue-600" />UCODE SOFTTECH AI</button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button className="hidden md:flex items-center gap-1.5 text-sm text-slate-700 hover:text-blue-700 px-2 py-1.5 rounded-md hover:bg-slate-50"><Globe className="w-4 h-4" />{code}</button>

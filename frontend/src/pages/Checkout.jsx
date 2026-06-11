@@ -32,6 +32,13 @@ const Checkout = () => {
     email: user?.email || "", first_name: "", last_name: "", phone: "",
     address: "", address2: "", country: "US", city: "", state: "", zip: "",
   });
+  const [phoneCode, setPhoneCode] = useState("+1");
+  const PHONE_CODES = [
+    { code: "+1", label: "🇺🇸 +1" }, { code: "+1 ", label: "🇨🇦 +1" }, { code: "+44", label: "🇬🇧 +44" },
+    { code: "+61", label: "🇦🇺 +61" }, { code: "+49", label: "🇩🇪 +49" }, { code: "+33", label: "🇫🇷 +33" },
+    { code: "+34", label: "🇪🇸 +34" }, { code: "+39", label: "🇮🇹 +39" }, { code: "+31", label: "🇳🇱 +31" },
+    { code: "+91", label: "🇮🇳 +91" }, { code: "+971", label: "🇦🇪 +971" }, { code: "+64", label: "🇳🇿 +64" },
+  ];
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const placeOrder = async (e) => {
@@ -45,7 +52,7 @@ const Checkout = () => {
         pro_assist: proAssist,
         payment_method: payMethod,
         origin_url: window.location.origin,
-        customer: form,
+        customer: { ...form, phone: `${phoneCode.trim()} ${form.phone}`.trim() },
       });
       window.location.href = data.url; // Redirect to secure Stripe checkout
     } catch (err) {
@@ -96,7 +103,12 @@ const Checkout = () => {
               <div className="col-span-2">
                 <Label>Phone Number *</Label>
                 <div className="mt-1.5 flex gap-2">
-                  <div className="flex items-center gap-1 px-3 border border-slate-200 rounded-md"><span>🇺🇸</span><span className="text-sm">+1</span></div>
+                  <Select value={phoneCode} onValueChange={setPhoneCode}>
+                    <SelectTrigger className="w-[110px] shrink-0" data-testid="phone-code-select"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {PHONE_CODES.map((c) => <SelectItem key={c.label} value={c.code}>{c.label}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
                   <Input required value={form.phone} onChange={set("phone")} placeholder="555 123 4567" className="flex-1" data-testid="checkout-phone" />
                 </div>
                 <label className="mt-2 flex items-start gap-2 text-xs text-slate-600"><Checkbox className="mt-0.5" /><span>By checking this box, you agree to receive SMS messages from {COMPANY.brand}.</span></label>

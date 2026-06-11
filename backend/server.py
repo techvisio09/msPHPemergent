@@ -12,7 +12,7 @@ from starlette.middleware.cors import CORSMiddleware
 
 from database import client
 from seed import seed_all
-from routes import catalog, auth, orders, payments, chat
+from routes import catalog, auth, orders, payments, chat, admin
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -32,6 +32,7 @@ api_router.include_router(auth.router)
 api_router.include_router(orders.router)
 api_router.include_router(payments.router)
 api_router.include_router(chat.router)
+api_router.include_router(admin.router)
 app.include_router(api_router)
 
 # CORS: echo the request origin (required for cookie credentials; wildcard '*' is

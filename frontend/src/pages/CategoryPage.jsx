@@ -35,6 +35,19 @@ export const categoryFilters = {
   "office-all": (p) => /office|word|excel/i.test(p.name) && !/visio|project/i.test(p.name),
 };
 
+// URL aliases used by the home "Browse" bar (same product sets, different slugs)
+Object.assign(categoryFilters, {
+  office: categoryFilters["office-all"],
+  "microsoft-office": categoryFilters["office-all"],
+  "office-for-macs": categoryFilters["office-for-mac"],
+  "office-2024-for-mac": categoryFilters["office-2024-mac"],
+  "office-2021-for-mac": categoryFilters["office-2021-mac"],
+  "office-2019-for-mac": categoryFilters["office-2019-mac"],
+  "office-for-windows": categoryFilters["office-for-pc"],
+  "mcafee-antivirus": categoryFilters.mcafee,
+  antivirus: (p) => /bitdefender|mcafee/i.test(p.name),
+});
+
 // Granular OS slugs map to a year-wide base list with a pre-selected platform,
 // so the Platform filter (All / Windows / Mac) always works across both OSes.
 const baseMap = {
@@ -68,6 +81,15 @@ export const categoryTitles = {
   "microsoft-apps": "Microsoft Apps",
   bitdefender: "Bitdefender Antivirus",
   mcafee: "McAfee Antivirus",
+  office: "Office",
+  "microsoft-office": "Microsoft Office",
+  "office-for-macs": "Office For Mac",
+  "office-2024-for-mac": "Office 2024 for Mac",
+  "office-2021-for-mac": "Office 2021 for Mac",
+  "office-2019-for-mac": "Office 2019 for Mac",
+  "office-for-windows": "Office for Windows",
+  "mcafee-antivirus": "McAfee Antivirus",
+  antivirus: "Antivirus",
 };
 
 const SORTS = [
