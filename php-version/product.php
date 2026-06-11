@@ -75,7 +75,7 @@ include __DIR__ . '/includes/header.php';
           <button class="btn btn-outline-secondary" type="button" onclick="const q=document.getElementById('pd-qty'); q.value=parseInt(q.value)+1">+</button>
         </div>
         <button class="btn btn-primary btn-lg rounded-pill px-4 add-to-cart-btn" data-slug="<?= esc($product['slug']) ?>" data-testid="pd-add-to-cart"><i class="bi bi-cart-plus me-2"></i>Add to Cart</button>
-        <a href="cart.php" class="btn btn-outline-primary btn-lg rounded-pill px-4">Buy Now</a>
+        <button class="btn btn-outline-primary btn-lg rounded-pill px-4 fw-bold buy-now-btn" data-slug="<?= esc($product['slug']) ?>" data-testid="pd-buy-now"><i class="bi bi-lightning-charge me-1"></i>Buy Now</button>
       </div>
 
       <div class="row g-3 small">

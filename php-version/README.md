@@ -16,10 +16,15 @@ Host it on any standard PHP hosting (cPanel, shared hosting, VPS).
 4. **Upload all files** to your web root (e.g. `public_html/`).
 5. Open the site — done!
 
-## Optional: Ask AI chat (OpenAI)
-The floating "Ask AI" chat works in two modes:
-- **No key (default):** shows a contact box with your phone/email and captures leads (email/phone typed by visitors are saved to the `chat_leads` table).
-- **With key:** set `OPENAI_API_KEY` in `config.php` (get one at https://platform.openai.com/api-keys) and the chat answers product questions with AI (`gpt-4o-mini`).
+## Optional integrations (config.php)
+- **Stripe** (`STRIPE_SECRET_KEY`): with a key set, checkout redirects to the hosted Stripe payment page and the order is marked paid + fulfilled after returning. Without a key the store runs in **DEMO MODE** — orders are marked paid instantly (no charge).
+- **Resend** (`RESEND_API_KEY`): order/license-key emails send via Resend. Without a key, emails are stored as "queued" in the database — preview them in **admin.php → Emails**.
+- **OpenAI** (`OPENAI_API_KEY`): powers the AI chat replies. Without it the chat shows a contact fallback (lead capture still works).
+
+## Accounts & Admin
+- Customer accounts: `register.php` / `login.php` / `account.php` (order history).
+- Admin panel: `admin.php` — Products (price/badge), Orders (status + resend email), Leads (chat callback requests), Key Inventory (paste license keys per product; auto-assigned + emailed when an order is paid), Emails (outbox with preview).
+- Default admin (change in config.php!): `admin@ucodesofttechus.com` / `Admin@UC2026!` — created automatically on first login page load.
 
 ## Local development
 ```bash
@@ -49,5 +54,5 @@ ajax/chat.php       — Ask AI endpoint (OpenAI or fallback)
 ## Notes
 - Currency selector (USD/EUR/GBP/CAD/AUD) converts prices client-side rates set in `config.php`.
 - Dark mode is persisted in the visitor's browser (Bootstrap 5.3 `data-bs-theme`).
-- Checkout is a **demo flow** — it stores orders in MySQL but does not charge cards. Integrate Stripe/PayPal server-side before going live.
-- Orders are in the `orders` + `order_items` tables; chat leads in `chat_leads`.
+- The chat widget shows a lead form (name/email/phone) with "Request a Callback" — callbacks appear in admin.php → Leads.
+- Orders live in `orders` + `order_items`; keys in `license_keys`; emails in `email_outbox`; leads in `chat_leads`.

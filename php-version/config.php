@@ -16,6 +16,19 @@ define('DB_PASS', '');
 define('OPENAI_API_KEY', '');
 define('OPENAI_MODEL', 'gpt-4o-mini');
 
+// --- Optional: Stripe secret key (https://dashboard.stripe.com/apikeys) ---
+// Leave empty for DEMO MODE: orders are marked paid immediately without charging.
+define('STRIPE_SECRET_KEY', '');
+
+// --- Optional: Resend API key for order/license-key emails (https://resend.com) ---
+// Leave empty to queue emails in the database (view them in admin.php > Emails).
+define('RESEND_API_KEY', '');
+define('SENDER_EMAIL', 'onboarding@resend.dev');
+
+// --- Admin account (created automatically on first run) ---
+define('ADMIN_EMAIL', 'admin@ucodesofttechus.com');
+define('ADMIN_PASSWORD', 'Admin@UC2026!');
+
 // --- Company ---
 define('SITE_BRAND', 'UCODE SOFTTECH');
 define('SITE_LEGAL', 'UCODE SOFTTECH LLC');

@@ -28,6 +28,35 @@ function format_price(float $usd): string
     return $c['symbol'] . number_format($usd * $c['rate'], 2);
 }
 
+/* ---------------- Auth ---------------- */
+function ensure_admin(): void
+{
+    $stmt = db()->prepare('SELECT id FROM users WHERE email = ?');
+    $stmt->execute([strtolower(ADMIN_EMAIL)]);
+    if (!$stmt->fetch()) {
+        $ins = db()->prepare('INSERT INTO users (email, name, password_hash, role) VALUES (?, ?, ?, ?)');
+        $ins->execute([strtolower(ADMIN_EMAIL), 'Admin', password_hash(ADMIN_PASSWORD, PASSWORD_DEFAULT), 'admin']);
+    }
+}
+
+function current_user(): ?array
+{
+    if (empty($_SESSION['user_id'])) return null;
+    $stmt = db()->prepare('SELECT id, email, name, role FROM users WHERE id = ?');
+    $stmt->execute([$_SESSION['user_id']]);
+    return $stmt->fetch() ?: null;
+}
+
+function require_admin(): array
+{
+    $user = current_user();
+    if (!$user || $user['role'] !== 'admin') {
+        header('Location: login.php?next=admin.php');
+        exit;
+    }
+    return $user;
+}
+
 /* ---------------- Cart (session) ---------------- */
 function cart(): array
 {

@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/email.php';
+require_once __DIR__ . '/includes/stripe.php';
 $pageTitle = 'Secure Checkout | ' . SITE_BRAND;
 
 $items = cart_items();
@@ -24,12 +26,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$errors) {
         $pdo = db();
         $orderNumber = generate_order_number();
-        $stmt = $pdo->prepare('INSERT INTO orders (order_number, email, first_name, last_name, phone, address, address2, country, city, state, zip, payment_method, currency, subtotal, total, pro_assist) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+        $user = current_user();
+        $phoneFull = trim(($_POST['phone_code'] ?? '+1') . ' ' . trim($_POST['phone']));
+        $stmt = $pdo->prepare('INSERT INTO orders (order_number, email, first_name, last_name, phone, address, address2, country, city, state, zip, payment_method, currency, subtotal, total, pro_assist, user_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
         $stmt->execute([
             $orderNumber, trim($_POST['email']), trim($_POST['first_name']), trim($_POST['last_name']),
-            trim($_POST['phone']), trim($_POST['address']), trim($_POST['address2'] ?? ''),
+            $phoneFull, trim($_POST['address']), trim($_POST['address2'] ?? ''),
             substr(trim($_POST['country'] ?? 'US'), 0, 5), trim($_POST['city']), trim($_POST['state']), trim($_POST['zip']),
-            $method, current_currency()['code'], $subtotal, $total, $proAssist ? 1 : 0,
+            $method, current_currency()['code'], $subtotal, $total, $proAssist ? 1 : 0, $user['id'] ?? null,
         ]);
         $orderId = (int)$pdo->lastInsertId();
         $itemStmt = $pdo->prepare('INSERT INTO order_items (order_id, product_slug, name, price, qty) VALUES (?,?,?,?,?)');
@@ -40,8 +44,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $itemStmt->execute([$orderId, 'proassist-premium', 'ProAssist Premium Installation', PRO_ASSIST_PRICE, 1]);
         }
         $_SESSION['cart'] = [];
-        header('Location: order-success.php?order=' . urlencode($orderNumber));
-        exit;
+
+        if (stripe_enabled()) {
+            // Real payment: redirect to Stripe hosted checkout
+            $proto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $baseUrl = $proto . '://' . $_SERVER['HTTP_HOST'] . rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/';
+            try {
+                $orderRow = $pdo->query('SELECT * FROM orders WHERE id = ' . $orderId)->fetch();
+                $session = stripe_create_session($orderRow, $baseUrl);
+                $pdo->prepare('UPDATE orders SET stripe_session_id = ? WHERE id = ?')->execute([$session['id'], $orderId]);
+                header('Location: ' . $session['url']);
+                exit;
+            } catch (RuntimeException $e) {
+                $errors[] = 'Payment error: ' . $e->getMessage();
+            }
+        } else {
+            // DEMO MODE (no Stripe key): mark paid + fulfill immediately
+            $pdo->prepare('UPDATE orders SET status = "paid" WHERE id = ?')->execute([$orderId]);
+            fulfill_order($orderId);
+            header('Location: order-success.php?order=' . urlencode($orderNumber));
+            exit;
+        }
     }
 }
 
@@ -79,7 +102,16 @@ include __DIR__ . '/includes/header.php';
         <div class="row g-3">
           <div class="col-md-6"><label class="form-label">First Name *</label><input name="first_name" required class="form-control" placeholder="John" value="<?= esc($_POST['first_name'] ?? '') ?>"></div>
           <div class="col-md-6"><label class="form-label">Last Name *</label><input name="last_name" required class="form-control" placeholder="Doe" value="<?= esc($_POST['last_name'] ?? '') ?>"></div>
-          <div class="col-12"><label class="form-label">Phone Number *</label><input name="phone" required class="form-control" placeholder="555 123 4567" value="<?= esc($_POST['phone'] ?? '') ?>"></div>
+          <div class="col-12"><label class="form-label">Phone Number *</label>
+            <div class="input-group">
+              <select name="phone_code" class="form-select" style="max-width:130px;" data-testid="phone-code-select">
+                <?php foreach (['+1' => '🇺🇸 +1', '+44' => '🇬🇧 +44', '+61' => '🇦🇺 +61', '+49' => '🇩🇪 +49', '+33' => '🇫🇷 +33', '+34' => '🇪🇸 +34', '+39' => '🇮🇹 +39', '+31' => '🇳🇱 +31', '+91' => '🇮🇳 +91', '+971' => '🇦🇪 +971', '+64' => '🇳🇿 +64'] as $code => $label): ?>
+                  <option value="<?= $code ?>" <?= ($_POST['phone_code'] ?? '+1') === $code ? 'selected' : '' ?>><?= $label ?></option>
+                <?php endforeach; ?>
+              </select>
+              <input name="phone" required class="form-control" placeholder="555 123 4567" value="<?= esc($_POST['phone'] ?? '') ?>">
+            </div>
+          </div>
           <div class="col-12"><label class="form-label">Address *</label><input name="address" required class="form-control" placeholder="123 Main Street, Apt 4B" value="<?= esc($_POST['address'] ?? '') ?>"></div>
           <div class="col-12"><label class="form-label">Address Line 2 (Optional)</label><input name="address2" class="form-control" placeholder="Suite, building, floor, etc." value="<?= esc($_POST['address2'] ?? '') ?>"></div>
           <div class="col-md-6">

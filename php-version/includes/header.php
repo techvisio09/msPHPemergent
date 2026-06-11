@@ -85,7 +85,7 @@ $cur = current_currency();
         <li class="nav-item"><a class="nav-link fw-semibold" href="blog.php">Blog</a></li>
       </ul>
       <div class="d-flex align-items-center gap-2 flex-wrap">
-        <button class="btn btn-sm btn-outline-primary rounded-pill" onclick="toggleChat()" data-testid="ask-ai-btn"><i class="bi bi-stars me-1"></i>Ask AI</button>
+        <button class="btn btn-sm btn-outline-primary rounded-pill" onclick="toggleChat()" data-testid="ask-ai-btn"><i class="bi bi-stars me-1"></i>UCODE SOFTTECH AI</button>
         <div class="dropdown">
           <button class="btn btn-sm btn-outline-secondary dropdown-toggle rounded-pill" data-bs-toggle="dropdown" data-testid="currency-selector">
             <i class="bi bi-globe2 me-1"></i><?= esc($cur['code']) ?>
@@ -97,6 +97,10 @@ $cur = current_currency();
           </ul>
         </div>
         <button class="btn btn-sm btn-outline-secondary rounded-circle" onclick="toggleTheme()" title="Toggle dark mode" data-testid="theme-toggle"><i id="theme-icon" class="bi bi-moon"></i></button>
+        <?php $hUser = current_user(); ?>
+        <a href="<?= $hUser ? 'account.php' : 'login.php' ?>" class="btn btn-sm btn-outline-secondary rounded-pill" data-testid="account-link">
+          <i class="bi bi-person me-1"></i><?= $hUser ? esc(explode(' ', $hUser['name'])[0]) : 'Sign In' ?>
+        </a>
         <a href="cart.php" class="btn btn-sm btn-primary rounded-pill position-relative" data-testid="cart-button">
           <i class="bi bi-cart3 me-1"></i>Cart
           <span class="cart-count-badge position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger <?= cart_count() === 0 ? 'd-none' : '' ?>"><?= cart_count() ?></span>

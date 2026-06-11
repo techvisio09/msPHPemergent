@@ -65,22 +65,29 @@ include __DIR__ . '/includes/header.php';
   </div>
 </div>
 
-<!-- Categories -->
+<!-- Categories: one-line scrollable browse bar -->
 <section class="py-5">
   <div class="container">
     <h2 class="fw-bold mb-4">Browse by Category</h2>
-    <div class="d-flex gap-2 flex-wrap">
-      <?php
-      $chips = [
-        ['office-2024-pc', 'Office 2024 (PC)'], ['office-2024-mac', 'Office 2024 (Mac)'],
-        ['office-2021-pc', 'Office 2021 (PC)'], ['office-2021-mac', 'Office 2021 (Mac)'],
-        ['office-2019-pc', 'Office 2019 (PC)'], ['office-2019-mac', 'Office 2019 (Mac)'],
-        ['windows-11', 'Windows 11'], ['windows-10', 'Windows 10'],
-        ['microsoft-project', 'Project'], ['microsoft-visio', 'Visio'], ['antivirus', 'Antivirus'],
-      ];
-      foreach ($chips as [$s, $n]): ?>
-        <a class="cat-chip" href="category.php?slug=<?= $s ?>"><?= esc($n) ?></a>
-      <?php endforeach; ?>
+    <div class="d-flex align-items-center gap-2">
+      <span class="small fw-semibold text-secondary flex-shrink-0">Browse:</span>
+      <div class="overflow-auto flex-grow-1" style="scrollbar-width:thin;" data-testid="browse-toggle-bar">
+        <div class="d-flex gap-2 pb-2" style="width:max-content;">
+          <?php
+          $chips = [
+            ['office-2024-pc', 'Office 2024 (PC)'], ['office-2024-mac', 'Office 2024 (Mac)'],
+            ['office-2021-pc', 'Office 2021 (PC)'], ['office-2021-mac', 'Office 2021 (Mac)'],
+            ['office-2019-pc', 'Office 2019 (PC)'], ['office-2019-mac', 'Office 2019 (Mac)'],
+            ['office-pc', 'Office for Windows'], ['office-mac', 'Office for Mac'], ['office', 'Microsoft Office'],
+            ['windows-11', 'Windows 11'], ['windows-10', 'Windows 10'], ['windows', 'Windows OS'],
+            ['microsoft-project', 'Microsoft Project'], ['microsoft-visio', 'Microsoft Visio'], ['apps', 'Microsoft Apps'],
+            ['bitdefender', 'Bitdefender'], ['mcafee', 'McAfee Antivirus'], ['antivirus', 'Antivirus'],
+          ];
+          foreach ($chips as [$s, $n]): ?>
+            <a class="cat-chip flex-shrink-0" href="category.php?slug=<?= $s ?>" data-testid="browse-chip-<?= $s ?>"><?= esc($n) ?></a>
+          <?php endforeach; ?>
+        </div>
+      </div>
     </div>
   </div>
 </section>

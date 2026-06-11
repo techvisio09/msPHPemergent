@@ -67,6 +67,14 @@ All catalog data lives in `/app/frontend/src/mock.js`. Backend `server.py` now h
 - Backend 15/15; frontend 100% critical flows incl. REAL Stripe payment with 4242 card e2e, order shows Paid on /account; AI chat regression OK
 
 ## Standalone PHP/Bootstrap Version (Jun 11, 2026)
+### Updated to FULL PARITY with React app (Jun 11, 2026 — second pass)
+- Auth: register.php/login.php/account.php (password_hash, session, order history); admin auto-seeded from config.php (admin@ucodesofttechus.com / Admin@UC2026!)
+- Admin panel admin.php: Products (price/badge edit), Orders (status select triggers fulfillment, resend email), Leads (callback flags), Key Inventory (add/delete), Emails (outbox + admin-email-preview.php)
+- includes/email.php: same elegant HTML email (key box, statement note "UCODE SOFTTECH LLC"); Resend via cURL or queued in email_outbox when RESEND_API_KEY empty
+- includes/stripe.php: hosted Stripe checkout via HTTP API; STRIPE_SECRET_KEY empty → DEMO MODE (order paid + fulfilled instantly)
+- UX parity: chat renamed UCODE SOFTTECH AI + lead form (ajax/lead.php) with callback flow, checkout phone country-code select, product Buy Now, new thank-you page (installation guide + phone/email/chat), one-line Browse bar
+- New tables in database.sql: users, license_keys, email_outbox; chat_leads + orders extended
+- Tested e2e locally (PHP 8.2 + MariaDB): register/login/account, admin actions, demo checkout → paid+fulfilled+key assigned+email queued, lead form, email HTML contains key + statement note
 - Created at `/app/php-version/` per user request — for hosting OUTSIDE Emergent (cPanel/shared hosting). Does NOT replace the React app.
 - Stack: PHP 8 + MySQL (PDO) + Bootstrap 5.3 CDN. Full site: Home, Shop (filter/sort), Category, Product Detail, Cart (session + ProAssist modal), Checkout (Card/PayPal selector, saves orders to MySQL), Order Success, Legal/Support pages (DB-driven), Blog.
 - `database.sql` auto-generated from mock.js (37 products, 18 categories, legal/support pages, blog, testimonials, FAQs) via /tmp/gen_seed.mjs.

@@ -54,12 +54,21 @@ function updateCartBadge(count) {
 
 document.addEventListener('click', async (e) => {
   const btn = e.target.closest('.add-to-cart-btn');
-  if (!btn) return;
-  e.preventDefault();
-  const qty = parseInt(btn.dataset.qty || document.getElementById('pd-qty')?.value || '1', 10);
-  const data = await cartAction({ action: 'add', slug: btn.dataset.slug, qty });
-  updateCartBadge(data.count);
-  showToast('<i class="bi bi-check-circle me-1"></i> Added to cart');
+  if (btn) {
+    e.preventDefault();
+    const qty = parseInt(btn.dataset.qty || document.getElementById('pd-qty')?.value || '1', 10);
+    const data = await cartAction({ action: 'add', slug: btn.dataset.slug, qty });
+    updateCartBadge(data.count);
+    showToast('<i class="bi bi-check-circle me-1"></i> Added to cart — open the cart to review or continue shopping');
+    return;
+  }
+  const buy = e.target.closest('.buy-now-btn');
+  if (buy) {
+    e.preventDefault();
+    const qty = parseInt(document.getElementById('pd-qty')?.value || '1', 10);
+    await cartAction({ action: 'add', slug: buy.dataset.slug, qty });
+    window.location.href = 'cart.php';
+  }
 });
 
 // Cart page qty / remove
@@ -98,7 +107,52 @@ function selectPayMethod(method) {
 
 /* ---------- Ask AI chat widget ---------- */
 function toggleChat() {
-  document.getElementById('chat-panel').classList.toggle('open');
+  const panel = document.getElementById('chat-panel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open') && !localStorage.getItem('uc_lead_done')) {
+    const form = document.getElementById('chat-lead-form');
+    if (form) form.style.display = 'block';
+  }
+}
+
+function leadValues() {
+  return {
+    name: document.getElementById('lead-name').value.trim(),
+    email: document.getElementById('lead-email').value.trim(),
+    phone: document.getElementById('lead-phone').value.trim(),
+  };
+}
+
+async function submitLead(callback) {
+  const v = leadValues();
+  if (!v.name || !/\S+@\S+\.\S+/.test(v.email) || v.phone.length < 7) {
+    showToast('Please fill in your name, email and phone.');
+    return;
+  }
+  let sid = localStorage.getItem('uc_chat_session');
+  if (!sid) { sid = 's' + Date.now() + Math.random().toString(36).slice(2, 8); localStorage.setItem('uc_chat_session', sid); }
+  try {
+    await fetch('ajax/lead.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: sid, callback_requested: !!callback, ...v }),
+    });
+  } catch (e) { /* best-effort */ }
+  localStorage.setItem('uc_lead_done', '1');
+  document.getElementById('chat-lead-form').style.display = 'none';
+  if (callback) {
+    chatAppend('user', 'Name: ' + v.name + '\nEmail: ' + v.email + '\nPhone: ' + v.phone + '\n→ Requested a callback');
+    chatAppend('bot', '✅ You\'re now connected with our live support team.');
+    chatAppend('bot', '📞 Our agent is going to call you shortly — please be near your phone (' + v.phone + ').\n\nIn the meantime, I can help you right here with purchase assistance or the installation guide. What do you need?');
+  } else {
+    chatAppend('bot', 'Great, ' + v.name.split(' ')[0] + '! Call us now at ' + (window.SITE_PHONE || '') + ' and our team will assist you right away. I\'m also here if you\'d like to chat.');
+  }
+}
+
+function skipLead() {
+  localStorage.setItem('uc_lead_done', '1');
+  document.getElementById('chat-lead-form').style.display = 'none';
+  chatAppend('bot', 'No problem! Ask me anything — products, pricing, installation, activation… I\'m here to help. 😊');
 }
 
 function chatAppend(role, text) {
