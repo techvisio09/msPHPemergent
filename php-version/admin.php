@@ -4,7 +4,7 @@ require_once __DIR__ . '/includes/email.php';
 ensure_admin();
 $admin = require_admin();
 $pageTitle = 'Admin Panel | ' . SITE_BRAND;
-$tab = $_GET['tab'] ?? 'products';
+$tab = $_GET['tab'] ?? 'dashboard';
 $flash = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -56,7 +56,34 @@ $stats = [
     'Keys Avail.' => $pdo->query('SELECT COUNT(*) FROM license_keys WHERE status = "available"')->fetchColumn(),
     'Emails Queued' => $pdo->query('SELECT COUNT(*) FROM email_outbox WHERE status = "queued"')->fetchColumn(),
 ];
-$tabs = ['products' => 'Products', 'orders' => 'Orders', 'leads' => 'Leads', 'keys' => 'Key Inventory', 'emails' => 'Emails'];
+$tabs = ['dashboard' => 'Dashboard', 'products' => 'Products', 'orders' => 'Orders', 'leads' => 'Leads', 'keys' => 'Key Inventory', 'emails' => 'Emails'];
+
+// Sales dashboard aggregates (revenue counts paid + delivered orders)
+$dash = null;
+if ($tab === 'dashboard') {
+    $rev = $pdo->query("SELECT COALESCE(SUM(total),0) AS revenue, COUNT(*) AS cnt FROM orders WHERE status IN ('paid','delivered')")->fetch();
+    $rev7 = $pdo->query("SELECT COALESCE(SUM(total),0) FROM orders WHERE status IN ('paid','delivered') AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)")->fetchColumn();
+    $byDayRows = $pdo->query("SELECT DATE(created_at) AS d, SUM(total) AS revenue, COUNT(*) AS orders FROM orders WHERE status IN ('paid','delivered') AND created_at >= DATE_SUB(CURDATE(), INTERVAL 29 DAY) GROUP BY DATE(created_at)")->fetchAll();
+    $dayMap = [];
+    foreach ($byDayRows as $r) $dayMap[$r['d']] = $r;
+    $days = [];
+    for ($i = 29; $i >= 0; $i--) {
+        $d = date('Y-m-d', strtotime("-$i days"));
+        $days[] = ['date' => $d, 'revenue' => (float)($dayMap[$d]['revenue'] ?? 0), 'orders' => (int)($dayMap[$d]['orders'] ?? 0)];
+    }
+    $best = $pdo->query("SELECT oi.product_slug, oi.name, p.image, SUM(oi.qty) AS units, SUM(oi.price * oi.qty) AS revenue
+        FROM order_items oi JOIN orders o ON o.id = oi.order_id LEFT JOIN products p ON p.slug = oi.product_slug
+        WHERE o.status IN ('paid','delivered') GROUP BY oi.product_slug, oi.name, p.image ORDER BY units DESC LIMIT 8")->fetchAll();
+    $dash = [
+        'revenue' => (float)$rev['revenue'],
+        'paid' => (int)$rev['cnt'],
+        'avg' => $rev['cnt'] ? (float)$rev['revenue'] / (int)$rev['cnt'] : 0,
+        'rev7' => (float)$rev7,
+        'days' => $days,
+        'best' => $best,
+        'max_day' => max(array_column($days, 'revenue') ?: [0]),
+    ];
+}
 
 include __DIR__ . '/includes/header.php';
 ?>
@@ -80,7 +107,47 @@ include __DIR__ . '/includes/header.php';
     <?php endforeach; ?>
   </ul>
 
-  <?php if ($tab === 'products'): ?>
+  <?php if ($tab === 'dashboard' && $dash): ?>
+    <div class="row g-2 mb-4" data-testid="admin-dashboard">
+      <div class="col-6 col-md-3"><div class="card p-3"><div class="d-flex align-items-center gap-2"><i class="bi bi-currency-dollar text-success fs-4"></i><div><div class="fs-5 fw-bold">$<?= number_format($dash['revenue'], 2) ?></div><small class="text-secondary">Total Revenue</small></div></div></div></div>
+      <div class="col-6 col-md-3"><div class="card p-3"><div class="d-flex align-items-center gap-2"><i class="bi bi-bag-check text-primary fs-4"></i><div><div class="fs-5 fw-bold"><?= (int)$dash['paid'] ?></div><small class="text-secondary">Paid Orders</small></div></div></div></div>
+      <div class="col-6 col-md-3"><div class="card p-3"><div class="d-flex align-items-center gap-2"><i class="bi bi-receipt text-info fs-4"></i><div><div class="fs-5 fw-bold">$<?= number_format($dash['avg'], 2) ?></div><small class="text-secondary">Avg Order Value</small></div></div></div></div>
+      <div class="col-6 col-md-3"><div class="card p-3"><div class="d-flex align-items-center gap-2"><i class="bi bi-graph-up-arrow text-warning fs-4"></i><div><div class="fs-5 fw-bold">$<?= number_format($dash['rev7'], 2) ?></div><small class="text-secondary">Revenue (7 days)</small></div></div></div></div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card p-4" data-testid="dashboard-revenue-chart">
+          <h6 class="fw-bold mb-3">Revenue per Day — Last 30 Days</h6>
+          <div class="d-flex align-items-end gap-1" style="height:220px;">
+            <?php foreach ($dash['days'] as $d):
+              $h = $dash['max_day'] > 0 ? max(2, round($d['revenue'] / $dash['max_day'] * 200)) : 2; ?>
+              <div class="flex-grow-1 bg-primary rounded-top" style="height:<?= $h ?>px;min-width:4px;opacity:<?= $d['revenue'] > 0 ? '1' : '.18' ?>;"
+                title="<?= esc($d['date']) ?> — $<?= number_format($d['revenue'], 2) ?> (<?= (int)$d['orders'] ?> order<?= $d['orders'] !== 1 ? 's' : '' ?>)"></div>
+            <?php endforeach; ?>
+          </div>
+          <div class="d-flex justify-content-between small text-secondary mt-2">
+            <span><?= esc($dash['days'][0]['date']) ?></span><span><?= esc(end($dash['days'])['date']) ?></span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card p-4" data-testid="dashboard-best-sellers">
+          <h6 class="fw-bold mb-3">Best-Selling Products</h6>
+          <?php if (!$dash['best']): ?><p class="text-secondary small mb-0">No paid orders yet — sales will appear here.</p><?php endif; ?>
+          <?php foreach ($dash['best'] as $i => $b): ?>
+            <div class="d-flex align-items-center gap-2 py-2 <?= $i ? 'border-top' : '' ?>">
+              <span class="badge rounded-pill text-bg-<?= $i < 3 ? 'warning' : 'light' ?>"><?= $i + 1 ?></span>
+              <?php if (!empty($b['image'])): ?><img src="<?= esc($b['image']) ?>" alt="" style="width:32px;height:32px;object-fit:contain;" class="bg-body-tertiary rounded"><?php endif; ?>
+              <span class="small flex-grow-1"><?= esc($b['name']) ?></span>
+              <span class="text-end small"><strong><?= (int)$b['units'] ?> sold</strong><br><span class="text-success">$<?= number_format((float)$b['revenue'], 2) ?></span></span>
+            </div>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    </div>
+
+  <?php elseif ($tab === 'products'): ?>
     <div class="table-responsive card p-0">
       <table class="table table-hover align-middle mb-0" data-testid="admin-products-table">
         <thead><tr><th>Product</th><th style="width:120px">Price</th><th style="width:120px">Was</th><th style="width:150px">Badge</th><th style="width:90px"></th></tr></thead>

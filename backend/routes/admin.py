@@ -47,6 +47,68 @@ async def stats(_: dict = Depends(require_admin)):
     }
 
 
+# ---------------- sales dashboard ----------------
+REVENUE_STATUSES = {"status": {"$in": ["paid", "delivered"]}}
+
+
+@router.get("/dashboard")
+async def dashboard(_: dict = Depends(require_admin)):
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc)
+    cutoff = (now - timedelta(days=29)).strftime("%Y-%m-%d")
+
+    totals = await db.orders.aggregate([
+        {"$match": REVENUE_STATUSES},
+        {"$group": {"_id": None, "revenue": {"$sum": "$total"}, "orders": {"$sum": 1}}},
+    ]).to_list(1)
+    revenue = totals[0]["revenue"] if totals else 0.0
+    paid_count = totals[0]["orders"] if totals else 0
+
+    # Revenue per day over the last 30 days (created_at is an ISO string → first 10 chars = YYYY-MM-DD)
+    by_day_rows = await db.orders.aggregate([
+        {"$match": {**REVENUE_STATUSES, "created_at": {"$gte": cutoff}}},
+        {"$group": {"_id": {"$substrBytes": ["$created_at", 0, 10]},
+                    "revenue": {"$sum": "$total"}, "orders": {"$sum": 1}}},
+    ]).to_list(40)
+    day_map = {r["_id"]: r for r in by_day_rows}
+    revenue_by_day = []
+    for i in range(29, -1, -1):
+        d = (now - timedelta(days=i)).strftime("%Y-%m-%d")
+        row = day_map.get(d)
+        revenue_by_day.append({
+            "date": d,
+            "revenue": round(row["revenue"], 2) if row else 0,
+            "orders": row["orders"] if row else 0,
+        })
+
+    best = await db.orders.aggregate([
+        {"$match": REVENUE_STATUSES},
+        {"$unwind": "$items"},
+        {"$group": {"_id": "$items.id",
+                    "name": {"$last": "$items.name"},
+                    "image": {"$last": "$items.image"},
+                    "units": {"$sum": "$items.qty"},
+                    "revenue": {"$sum": {"$multiply": ["$items.price", "$items.qty"]}}}},
+        {"$sort": {"units": -1}},
+        {"$limit": 8},
+    ]).to_list(8)
+    best_sellers = [{"id": b["_id"], "name": b["name"], "image": b.get("image"),
+                     "units": b["units"], "revenue": round(b["revenue"], 2)} for b in best]
+
+    revenue_7d = sum(d["revenue"] for d in revenue_by_day[-7:])
+    return {
+        "summary": {
+            "total_revenue": round(revenue, 2),
+            "paid_orders": paid_count,
+            "avg_order_value": round(revenue / paid_count, 2) if paid_count else 0,
+            "revenue_7d": round(revenue_7d, 2),
+        },
+        "revenue_by_day": revenue_by_day,
+        "best_sellers": best_sellers,
+    }
+
+
 # ---------------- products ----------------
 @router.get("/products")
 async def admin_products(_: dict = Depends(require_admin)):

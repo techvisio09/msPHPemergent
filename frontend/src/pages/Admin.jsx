@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Navigate, Link } from "react-router-dom";
 import { Button } from "../components/ui/button";
-import { Loader2, Package, ShoppingBag, Users, KeyRound, Mail, ShieldAlert } from "lucide-react";
+import { Loader2, LayoutDashboard, Package, ShoppingBag, Users, KeyRound, Mail, ShieldAlert } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import api from "../lib/api";
 import { useToast } from "../hooks/use-toast";
+import DashboardTab from "../components/admin/DashboardTab";
 import ProductsTab from "../components/admin/ProductsTab";
 import OrdersTab from "../components/admin/OrdersTab";
 import LeadsTab from "../components/admin/LeadsTab";
@@ -12,6 +13,7 @@ import KeysTab from "../components/admin/KeysTab";
 import EmailsTab from "../components/admin/EmailsTab";
 
 const TABS = [
+  { id: "dashboard", label: "Dashboard", Icon: LayoutDashboard },
   { id: "products", label: "Products", Icon: Package },
   { id: "orders", label: "Orders", Icon: ShoppingBag },
   { id: "leads", label: "Leads", Icon: Users },
@@ -57,7 +59,7 @@ const AdminHeader = ({ user, logout }) => (
 export default function Admin() {
   const { user, logout } = useAuth();
   const { toast } = useToast();
-  const [tab, setTab] = useState("products");
+  const [tab, setTab] = useState("dashboard");
   const [stats, setStats] = useState(null);
 
   useEffect(() => {
@@ -83,6 +85,7 @@ export default function Admin() {
             </button>
           ))}
         </div>
+        {tab === "dashboard" && <DashboardTab />}
         {tab === "products" && <ProductsTab toast={toast} />}
         {tab === "orders" && <OrdersTab toast={toast} />}
         {tab === "leads" && <LeadsTab />}
