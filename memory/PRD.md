@@ -141,6 +141,11 @@ All catalog data lives in `/app/frontend/src/mock.js`. Backend `server.py` now h
 - **P3**: Persist contact/affiliate form submissions to backend (currently toast-only)
 - **P3**: Header "Ask AI" button opens chat widget directly
 
+## Changelog — Jun 11, 2026 (Product images, Chat rename, Checkout payment UI)
+- **Antivirus product images (tested 100% iteration_6.json)**: replaced placeholder Unsplash image with real box-shot images (gosoftwarebuy.com/objects/uploads/) for 7 products (6 Bitdefender + 1 McAfee) — updated in live MongoDB, backend/seed_data.json, php-version/database.sql, AND live MySQL ucode_store
+- **Chat rename**: widget/launcher/panel/header buttons now say just "Chat" (was "UCODE SOFTTECH AI") in React (Header.jsx, JivoChat.jsx) and PHP (header.php, footer.php); welcome message no longer brand-prefixed
+- **Checkout payment UI (React, mirrors PHP)**: PayPal option now selectable (no "Coming Soon"); card option shows simple Card Number / Expiry / CVV inputs (decorative — real entry on Stripe hosted page); pay button switches to yellow PayPal style when PayPal selected; Stripe redirect verified for card flow
+
 ## Changelog — Jun 11, 2026 (Sales Dashboard)
 - **Admin Sales Dashboard (React + PHP, tested 100% iteration_5.json)**:
   - Backend: `GET /api/admin/dashboard` in `routes/admin.py` — summary (total revenue, paid orders, avg order value, 7-day revenue), revenue_by_day (last 30 days, paid+delivered orders), best_sellers (top 8 by units via $unwind items aggregation)
