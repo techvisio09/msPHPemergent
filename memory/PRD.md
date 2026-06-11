@@ -137,9 +137,15 @@ All catalog data lives in `/app/frontend/src/mock.js`. Backend `server.py` now h
 - ~~P1: Stripe payments~~ DONE — hosted checkout + status polling + webhook
 - ~~P2: Auth~~ DONE — JWT + Emergent Google social login; Admin panel with Products/Orders/Leads/Keys/Emails tabs
 - ~~Code Quality Report fixes~~ DONE Jun 11, 2026 (see Changelog below)
-- **P2 (needs user confirmation)**: Sales Dashboard tab in Admin (revenue per day, best-selling products)
+- **P2 (needs user confirmation)**: Sales Dashboard tab in Admin (revenue per day, best-selling products) — DONE Jun 11, 2026 (see Changelog)
 - **P3**: Persist contact/affiliate form submissions to backend (currently toast-only)
 - **P3**: Header "Ask AI" button opens chat widget directly
+
+## Changelog — Jun 11, 2026 (Sales Dashboard)
+- **Admin Sales Dashboard (React + PHP, tested 100% iteration_5.json)**:
+  - Backend: `GET /api/admin/dashboard` in `routes/admin.py` — summary (total revenue, paid orders, avg order value, 7-day revenue), revenue_by_day (last 30 days, paid+delivered orders), best_sellers (top 8 by units via $unwind items aggregation)
+  - Frontend: `components/admin/DashboardTab.jsx` — 4 stat cards, recharts BarChart (30 days, custom tooltip), best-sellers ranked list; Dashboard is now the FIRST and DEFAULT admin tab; error state if fetch fails
+  - PHP mirror: `admin.php` dashboard tab (default) with SQL aggregations + CSS bar chart + best-sellers list
 
 ## Changelog — Jun 11, 2026 (Code Quality session)
 - **React refactoring (Code Quality Report — COMPLETE, tested 100% iteration_4.json, zero React console warnings)**:

@@ -39,7 +39,20 @@ const BestSellerRow = ({ rank, item }) => (
 
 const DashboardTab = () => {
   const [data, setData] = useState(null);
-  useEffect(() => { api.get("/api/admin/dashboard").then(({ data }) => setData(data)); }, []);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    api.get("/api/admin/dashboard").then(({ data }) => setData(data)).catch((e) => {
+      console.error("Dashboard load failed:", e);
+      setError(true);
+    });
+  }, []);
+  if (error) {
+    return (
+      <div className="bg-white rounded-xl border border-slate-200 p-8 text-center" data-testid="dashboard-error">
+        <p className="text-sm text-slate-500">Couldn't load the sales dashboard. Please refresh the page.</p>
+      </div>
+    );
+  }
   if (!data) return <TabSpinner />;
 
   const chartData = data.revenue_by_day.map((d) => ({ ...d, day: d.date.slice(5).replace("-", "/") }));
@@ -62,7 +75,7 @@ const DashboardTab = () => {
         <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5" data-testid="dashboard-revenue-chart">
           <h3 className="font-bold text-slate-900 text-sm mb-4">Revenue per Day — Last 30 Days</h3>
           <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height={256} minWidth={0}>
               <BarChart data={chartData} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
                 <XAxis dataKey="day" tick={{ fontSize: 10, fill: "#94a3b8" }} interval={4} tickLine={false} axisLine={{ stroke: "#e2e8f0" }} />
