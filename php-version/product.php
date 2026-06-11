@@ -18,6 +18,9 @@ $related = array_values(array_filter($related, fn($r) => $r['slug'] !== $product
 $related = array_slice($related, 0, 4);
 $icons = app_icons();
 $apps = array_filter(explode(',', $product['apps']));
+$vg = get_variant_group($product);
+$cur = $vg['cur'];
+$versionLabel = fn($v) => $cur['base'] === 'windows' ? "Windows $v" : (string)$v;
 $discountPct = ($product['original_price'] && $product['original_price'] > $product['price'])
     ? round((1 - $product['price'] / $product['original_price']) * 100) : 0;
 
@@ -59,6 +62,17 @@ include __DIR__ . '/includes/header.php';
           <?php endforeach; ?>
         </div>
       <?php endif; ?>
+
+      <?= render_variant_row('Version', 'version', $vg['versions'], $cur['version'],
+            fn($v) => find_variant($vg['group'], $v, $cur['os'], $cur['edition'])
+                   ?? find_variant($vg['group'], $v, $cur['os'])
+                   ?? find_variant($vg['group'], $v),
+            $versionLabel) ?>
+      <?= render_variant_row('Edition', 'edition', $vg['editions'], $cur['edition'],
+            fn($ed) => find_variant($vg['group'], $cur['version'], $cur['os'], $ed)) ?>
+      <?= render_variant_row('Operating system', 'os', $vg['os_options'], $cur['os'],
+            fn($os) => find_variant($vg['group'], $cur['version'], $os, $cur['edition'])
+                    ?? find_variant($vg['group'], $cur['version'], $os)) ?>
 
       <div class="mb-4">
         <span class="display-6 fw-bold text-primary" data-testid="product-price"><?= format_price((float)$product['price']) ?></span>

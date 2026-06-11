@@ -141,6 +141,15 @@ All catalog data lives in `/app/frontend/src/mock.js`. Backend `server.py` now h
 - **P3**: Persist contact/affiliate form submissions to backend (currently toast-only)
 - **P3**: Header "Ask AI" button opens chat widget directly
 
+## Changelog — Jun 11, 2026 (PHP full conversion parity)
+- **PHP version now has FULL page parity with the React app** (user re-requested "convert entire project to PHP/CSS/HTML/Bootstrap"; standalone mirror at /app/php-version was audited and gaps filled):
+  - NEW `about-us.php` (stats, mission, values, checklist, help CTA)
+  - NEW `sitemap.php` (7 link groups mirroring React Sitemap)
+  - NEW `disclaimer` page row in `pages` table (live MySQL + database.sql) — fixes previously dead footer link
+  - NEW Version/Edition/OS variant selectors on `product.php` (ported parse_variant/get_variant_group/find_variant/render_variant_row to functions.php) — verified working on Office + Windows products with correct sibling links and blurred unavailable options
+  - Footer: added About Us + Sitemap links
+  - All pages curl-verified HTTP 200 via php -S; product page screenshot verified
+
 ## Changelog — Jun 11, 2026 (Product images, Chat rename, Checkout payment UI)
 - **Antivirus product images (tested 100% iteration_6.json)**: replaced placeholder Unsplash image with real box-shot images (gosoftwarebuy.com/objects/uploads/) for 7 products (6 Bitdefender + 1 McAfee) — updated in live MongoDB, backend/seed_data.json, php-version/database.sql, AND live MySQL ucode_store
 - **Chat rename**: widget/launcher/panel/header buttons now say just "Chat" (was "UCODE SOFTTECH AI") in React (Header.jsx, JivoChat.jsx) and PHP (header.php, footer.php); welcome message no longer brand-prefixed

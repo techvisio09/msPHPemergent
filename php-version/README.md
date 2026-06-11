@@ -41,11 +41,13 @@ assets/css|js       — custom styles & JS (dark mode, cart AJAX, chat)
 index.php           — Home
 shop.php            — all products with filter/sort
 category.php?slug=  — category listing
-product.php?slug=   — product detail
+product.php?slug=   — product detail (with Version / Edition / OS variant selectors)
 cart.php            — session cart + ProAssist upsell modal
 checkout.php        — billing form, Card/PayPal selector, saves order to MySQL
 order-success.php   — confirmation
-page.php?slug=      — legal & support pages (from DB)
+page.php?slug=      — legal & support pages (from DB, incl. disclaimer)
+about-us.php        — About Us (story, stats, mission, why choose us)
+sitemap.php         — full sitemap of pages/categories/products
 blog.php / blog-post.php
 ajax/cart.php       — cart JSON API
 ajax/chat.php       — Ask AI endpoint (OpenAI or fallback)

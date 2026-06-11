@@ -28,6 +28,7 @@
         <h6 class="text-white fw-bold mb-3">Support</h6>
         <ul class="list-unstyled small d-grid gap-2">
           <li><a href="account.php">My Account</a></li>
+          <li><a href="about-us.php">About Us</a></li>
           <li><a href="page.php?slug=help-center">Help Center</a></li>
           <li><a href="page.php?slug=installation-guide">Installation Guide</a></li>
           <li><a href="page.php?slug=activation-help">Activation Help</a></li>
@@ -44,6 +45,7 @@
           <li><a href="page.php?slug=refund-policy">Refund Policy</a></li>
           <li><a href="page.php?slug=cookie-policy">Cookie Policy</a></li>
           <li><a href="page.php?slug=disclaimer">Disclaimer</a></li>
+          <li><a href="sitemap.php">Sitemap</a></li>
         </ul>
       </div>
     </div>

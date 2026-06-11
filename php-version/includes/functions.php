@@ -270,3 +270,96 @@ function generate_order_number(): string
 {
     return 'UC' . date('ymd') . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
 }
+
+/* ---------- product variants (Version / Edition / OS selectors) ---------- */
+
+function parse_variant(array $p): array
+{
+    $n = preg_replace('/\s+/', ' ', strtolower(str_replace('&', 'and', $p['name'])));
+    preg_match('/\b(20\d{2})\b/', $n, $m);
+    $year = $m[1] ?? null;
+    $v = array_merge($p, [
+        'os' => ($p['platform'] === 'Mac' || str_contains($n, 'mac')) ? 'Mac' : 'PC',
+        'year' => $year, 'base' => null, 'version' => null, 'edition' => null,
+    ]);
+    if (str_contains($n, 'project')) { $v['base'] = 'project'; $v['version'] = $year; return $v; }
+    if (str_contains($n, 'visio'))   { $v['base'] = 'visio';   $v['version'] = $year; return $v; }
+    if (str_starts_with($n, 'windows')) {
+        $ver = str_contains($n, '11') ? '11' : (str_contains($n, '10') ? '10' : null);
+        if (!$ver) return $v;
+        $v['base'] = 'windows'; $v['version'] = $ver;
+        $v['edition'] = str_contains($n, 'pro') ? 'Pro' : 'Home';
+        return $v;
+    }
+    if (str_contains($n, 'word') && $year)  { $v['base'] = 'word';  $v['version'] = $year; return $v; }
+    if (str_contains($n, 'excel') && $year) { $v['base'] = 'excel'; $v['version'] = $year; return $v; }
+    if (str_contains($n, 'office') && $year) {
+        $v['base'] = 'office'; $v['version'] = $year;
+        foreach (['professional plus' => 'Professional Plus', 'home and business' => 'Home and Business',
+                  'home and student' => 'Home and Student', 'home' => 'Home'] as $needle => $label) {
+            if (str_contains($n, $needle)) { $v['edition'] = $label; break; }
+        }
+        return $v;
+    }
+    return $v;
+}
+
+function get_variant_group(array $product): array
+{
+    $cur = parse_variant($product);
+    if (!$cur['base']) return ['cur' => $cur, 'versions' => [], 'editions' => [], 'os_options' => [], 'group' => []];
+
+    $seen = []; $group = [];
+    foreach (get_products() as $p) {
+        $k = preg_replace('/\s+/', ' ', strtolower(str_replace('&', 'and', $p['name'])));
+        if (isset($seen[$k])) continue;
+        $seen[$k] = true;
+        $pv = parse_variant($p);
+        if ($pv['base'] === $cur['base']) $group[] = $pv;
+    }
+
+    $versions = array_values(array_unique(array_filter(array_column($group, 'version'))));
+    rsort($versions);
+    $order = ['Home and Business', 'Professional Plus', 'Home and Student', 'Home', 'Pro'];
+    $editions = array_values(array_unique(array_filter(array_column($group, 'edition'))));
+    usort($editions, fn($a, $b) => array_search($a, $order) <=> array_search($b, $order));
+    $os = array_values(array_unique(array_column($group, 'os')));
+    usort($os, fn($a, $b) => ($a === 'PC' ? -1 : 1));
+
+    if (count($versions) < 2) $versions = [];
+    if (count($editions) < 2) $editions = [];
+    if (count($os) < 2) $os = [];
+    return ['cur' => $cur, 'versions' => $versions, 'editions' => $editions, 'os_options' => $os, 'group' => $group];
+}
+
+// null = wildcard for any of version / os / edition
+function find_variant(array $group, ?string $version, ?string $os = null, ?string $edition = null): ?array
+{
+    foreach ($group as $p) {
+        if (($version === null || $p['version'] === $version)
+            && ($os === null || $p['os'] === $os)
+            && ($edition === null || $p['edition'] === $edition)) return $p;
+    }
+    return null;
+}
+
+function render_variant_row(string $title, string $testPrefix, array $options, ?string $currentValue, callable $resolve, ?callable $label = null): string
+{
+    if (!$options) return '';
+    $label = $label ?? fn($o) => $o;
+    $html = '<div class="mb-3" data-testid="' . $testPrefix . '-selector"><small class="text-secondary d-block mb-1">' . esc($title)
+          . ': <span class="fw-semibold">' . esc($label($currentValue)) . '</span></small><div class="d-flex flex-wrap gap-2">';
+    foreach ($options as $opt) {
+        $active = $opt === $currentValue;
+        $target = $active ? null : $resolve($opt);
+        $tid = ' data-testid="' . $testPrefix . '-option-' . slugify((string)$opt) . '"';
+        if ($active) {
+            $html .= '<span class="btn btn-sm btn-primary"' . $tid . '>' . esc($label($opt)) . '</span>';
+        } elseif ($target) {
+            $html .= '<a href="product.php?slug=' . esc($target['slug']) . '" class="btn btn-sm btn-outline-secondary"' . $tid . '>' . esc($label($opt)) . '</a>';
+        } else {
+            $html .= '<span class="btn btn-sm btn-outline-secondary disabled opacity-50" title="Not available for this configuration"' . $tid . '>' . esc($label($opt)) . '</span>';
+        }
+    }
+    return $html . '</div></div>';
+}
