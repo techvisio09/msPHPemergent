@@ -85,7 +85,7 @@ $cur = current_currency();
         <li class="nav-item"><a class="nav-link fw-semibold" href="blog.php">Blog</a></li>
       </ul>
       <div class="d-flex align-items-center gap-2 flex-wrap">
-        <button class="btn btn-sm btn-outline-primary rounded-pill" onclick="toggleChat()" data-testid="ask-ai-btn"><i class="bi bi-stars me-1"></i>UCODE SOFTTECH AI</button>
+        <button class="btn btn-sm btn-outline-primary rounded-pill" onclick="toggleChat()" data-testid="ask-ai-btn"><i class="bi bi-stars me-1"></i>Chat</button>
         <div class="dropdown">
           <button class="btn btn-sm btn-outline-secondary dropdown-toggle rounded-pill" data-bs-toggle="dropdown" data-testid="currency-selector">
             <i class="bi bi-globe2 me-1"></i><?= esc($cur['code']) ?>

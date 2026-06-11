@@ -35,7 +35,7 @@ const ChatLauncher = ({ onOpen }) => (
       <Sparkles className="w-4 h-4" />
       <span className="absolute top-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-white animate-pulse" />
     </span>
-    <span className="text-sm font-semibold text-slate-900 hidden sm:inline">UCODE SOFTTECH AI — Ask Anything</span>
+    <span className="text-sm font-semibold text-slate-900 hidden sm:inline">Chat</span>
   </button>
 );
 
@@ -45,7 +45,7 @@ const JivoChat = () => {
   const [busy, setBusy] = useState(false);
   const [showLeadForm, setShowLeadForm] = useState(() => !localStorage.getItem("ucode_lead_done"));
   const [messages, setMessages] = useState([
-    { id: 1, from: "agent", text: "Hi there! 👋 Welcome to UCODE SOFTTECH AI — ask me anything about Microsoft Office, Windows, antivirus, pricing or installation." },
+    { id: 1, from: "agent", text: "Hi there! 👋 Ask me anything about Microsoft Office, Windows, antivirus, pricing or installation." },
   ]);
   const bottomRef = useRef(null);
   const sessionId = useRef(getSessionId());
@@ -109,7 +109,7 @@ const JivoChat = () => {
         <div className="w-[320px] sm:w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden" data-testid="chat-panel">
           <div className="bg-gradient-to-r from-indigo-600 to-blue-600 text-white p-4 flex items-center justify-between">
             <div>
-              <div className="font-semibold flex items-center gap-1.5"><Sparkles className="w-4 h-4" />UCODE SOFTTECH AI</div>
+              <div className="font-semibold flex items-center gap-1.5"><Sparkles className="w-4 h-4" />Chat</div>
               <div className="text-[11px] opacity-90 flex items-center gap-1"><span className="w-2 h-2 bg-emerald-400 rounded-full" />Ask anything · Max, AI assistant</div>
             </div>
             <button onClick={() => setOpen(false)} data-testid="chat-close-btn"><X className="w-4 h-4" /></button>

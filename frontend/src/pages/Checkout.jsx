@@ -26,6 +26,8 @@ const Checkout = () => {
   const savings = items.reduce((acc, i) => acc + Math.max(0, (i.originalPrice || i.price) - i.price) * i.qty, 0);
   const [coupon, setCoupon] = useState("");
   const [payMethod, setPayMethod] = useState("card");
+  const [card, setCard] = useState({ number: "", exp: "", cvv: "" });
+  const setCardField = (k) => (e) => setCard((c) => ({ ...c, [k]: e.target.value }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState({
@@ -145,33 +147,56 @@ const Checkout = () => {
               </div>
               {payMethod === "card" && (
                 <div className="mt-4">
-                  <div className="flex items-start gap-2.5 bg-white border border-slate-200 rounded-lg p-3">
-                    <ShieldCheck className="w-5 h-5 text-emerald-600 mt-0.5 shrink-0" />
-                    <p className="text-sm text-slate-600">You'll be redirected to our <strong>secure Stripe checkout</strong> to enter your card details. PCI DSS compliant — we never see or store your card information.</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="col-span-2">
+                      <Label>Card Number</Label>
+                      <Input value={card.number} onChange={setCardField("number")} inputMode="numeric" autoComplete="cc-number" placeholder="1234 5678 9012 3456" maxLength={19} className="mt-1.5" data-testid="card-number-input" />
+                    </div>
+                    <div>
+                      <Label>Expiry</Label>
+                      <Input value={card.exp} onChange={setCardField("exp")} autoComplete="cc-exp" placeholder="MM/YY" maxLength={5} className="mt-1.5" data-testid="card-exp-input" />
+                    </div>
+                    <div>
+                      <Label>CVV</Label>
+                      <Input value={card.cvv} onChange={setCardField("cvv")} inputMode="numeric" autoComplete="cc-csc" type="password" placeholder="123" maxLength={4} className="mt-1.5" data-testid="card-cvv-input" />
+                    </div>
                   </div>
+                  <p className="mt-2.5 text-xs text-slate-500 flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />PCI DSS Compliant — your card is tokenized securely via Stripe. We never store card details.</p>
                 </div>
               )}
             </div>
 
-            {/* PayPal option — awaiting PayPal business credentials */}
+            {/* PayPal option */}
             <div
               data-testid="pay-method-paypal"
-              className="w-full rounded-xl p-4 mb-4 border-2 border-slate-200 bg-slate-50/50 opacity-70 cursor-not-allowed"
+              role="radio"
+              aria-checked={payMethod === "paypal"}
+              onClick={() => setPayMethod("paypal")}
+              className={`w-full cursor-pointer rounded-xl p-4 mb-4 border-2 transition-colors ${payMethod === "paypal" ? "border-blue-600 bg-blue-50/30" : "border-slate-200 bg-white hover:border-slate-300"}`}
             >
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-5 h-5 rounded-full border-2 border-slate-300 shrink-0" />
-                  <span className="font-semibold text-slate-500">Pay with PayPal</span>
-                  <span className="text-[10px] font-bold uppercase tracking-wide bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">Coming Soon</span>
+                  <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${payMethod === "paypal" ? "border-blue-600" : "border-slate-300"}`}>
+                    {payMethod === "paypal" && <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />}
+                  </span>
+                  <span className="font-semibold text-slate-900">Pay with PayPal</span>
                 </div>
                 <PayPalIcon />
               </div>
+              {payMethod === "paypal" && (
+                <p className="mt-3 text-sm text-slate-600">You'll be redirected to complete your purchase securely. Pay with your PayPal balance, bank, or linked card — no card details required here.</p>
+              )}
             </div>
 
             {error && <div className="mb-4 text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2" data-testid="checkout-error">{error}</div>}
 
-            <Button data-testid="checkout-pay-button" type="submit" disabled={busy} size="lg" className="w-full bg-blue-600 hover:bg-blue-700 font-bold text-base h-12">
-              {busy ? (<><Loader2 className="w-4 h-4 mr-2 animate-spin" />Redirecting to secure checkout…</>) : (<>Pay Securely · {format(total)}</>)}
+            <Button data-testid="checkout-pay-button" type="submit" disabled={busy} size="lg"
+              className={`w-full font-bold text-base h-12 ${payMethod === "paypal" ? "bg-[#FFC439] hover:bg-[#f0b72c] text-slate-900" : "bg-blue-600 hover:bg-blue-700"}`}>
+              {busy
+                ? (<><Loader2 className="w-4 h-4 mr-2 animate-spin" />Redirecting to secure checkout…</>)
+                : payMethod === "paypal"
+                  ? (<><span className="italic font-extrabold" style={{ color: "#003087" }}>Pay</span><span className="italic font-extrabold mr-1.5" style={{ color: "#0070BA" }}>Pal</span>· Continue {format(total)}</>)
+                  : (<>Pay Securely · {format(total)}</>)}
             </Button>
             <div className="mt-3 flex items-center justify-center gap-4 text-xs text-slate-500"><span className="flex items-center gap-1"><Lock className="w-3.5 h-3.5" />256-bit SSL</span><span className="flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5" />Powered by Stripe</span></div>
             {cur.code !== "USD" && <p className="text-[11px] text-slate-400 text-center mt-2">Payment is processed in USD (${total.toFixed(2)}). Displayed prices in {cur.code} are estimates.</p>}

@@ -64,13 +64,13 @@
 <div id="chat-panel" data-testid="chat-panel">
   <div id="chat-head" class="d-flex justify-content-between align-items-center">
     <div>
-      <div class="fw-bold"><i class="bi bi-stars me-1"></i>UCODE SOFTTECH AI</div>
+      <div class="fw-bold"><i class="bi bi-stars me-1"></i>Chat</div>
       <small style="opacity:.85">Ask anything · Max, AI assistant</small>
     </div>
     <button class="btn btn-sm text-white" onclick="toggleChat()"><i class="bi bi-x-lg"></i></button>
   </div>
   <div id="chat-body">
-    <div class="chat-msg bot">Hi there! 👋 Welcome to UCODE SOFTTECH AI — ask me anything about Microsoft Office, Windows, antivirus, pricing or installation.</div>
+    <div class="chat-msg bot">Hi there! 👋 Ask me anything about Microsoft Office, Windows, antivirus, pricing or installation.</div>
     <div id="chat-lead-form" class="card p-3 mb-2" style="display:none;" data-testid="chat-lead-form">
       <div class="small fw-bold mb-2">Let's get you connected — fill in your details:</div>
       <input id="lead-name" class="form-control form-control-sm mb-2" placeholder="Full name" data-testid="lead-name">
